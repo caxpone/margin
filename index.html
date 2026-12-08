@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Margin — study for APs and GCSEs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--bg:#EEF1F6;--grid:#D9E0EC;--ink:#1B2A4A;--soft:#55627D;--hl:#F5D547;--pen:#D7263D;--card:#FFFFFF;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121A2C;--grid:#1E2A42;--ink:#E7ECF5;--soft:#9AA7C0;--hl:#C9A915;--pen:#FF5A6E;--card:#18223A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121A2C;--grid:#1E2A42;--ink:#E7ECF5;--soft:#9AA7C0;--hl:#C9A915;--pen:#FF5A6E;--card:#18223A;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.7 Literata,Georgia,serif;
+background-image:linear-gradient(var(--grid) 1px,transparent 1px);background-size:100% 2rem}
+h1,h2,h3,button,.ui{font-family:"Bricolage Grotesque",system-ui,sans-serif}
+.wrap{max-width:68rem;margin:0 auto;padding:0 1.5rem;position:relative}
+.wrap::before{content:"";position:absolute;left:3.25rem;top:0;bottom:0;width:2px;background:var(--pen);opacity:.35}
+nav{display:flex;justify-content:space-between;align-items:center;padding:1.25rem 0 1.25rem 3.5rem;font-weight:700}
+nav a{color:var(--ink);text-decoration:none;margin-left:1.5rem;font-weight:400}
+header{padding:5rem 0 4rem 3.5rem}
+h1{font-size:clamp(2.6rem,7vw,5.5rem);line-height:1.02;font-weight:800;letter-spacing:-.03em;margin:0;max-width:14ch}
+.mark{position:relative;white-space:nowrap}
+.mark::before{content:"";position:absolute;left:-.1em;right:-.1em;top:.52em;bottom:.02em;background:var(--hl);z-index:-1;
+transform:scaleX(0);transform-origin:left;animation:sweep 1.1s cubic-bezier(.65,0,.25,1) .5s forwards;border-radius:.1em .3em .15em .25em}
+h1 .line{display:block;opacity:0;transform:translateY(.4em);animation:rise .8s cubic-bezier(.2,.7,.2,1) forwards}
+h1 .line:nth-child(2){animation-delay:.12s}
+@keyframes sweep{to{transform:scaleX(1)}}@keyframes rise{to{opacity:1;transform:none}}
+.lede{max-width:36rem;color:var(--soft);font-size:1.2rem;margin:1.75rem 0 0}
+section{padding:3.5rem 0 3.5rem 3.5rem}
+h2{font-size:clamp(1.8rem,3.5vw,2.6rem);letter-spacing:-.02em;margin:0 0 1rem;line-height:1.1}
+.switch{display:inline-flex;background:var(--card);border:2px solid var(--ink);border-radius:999px;padding:.25rem;position:relative;margin:1rem 0 2rem}
+.switch button{all:unset;cursor:pointer;padding:.6rem 1.4rem;font-weight:700;position:relative;z-index:1;border-radius:999px;transition:color .3s}
+.switch button:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+.switch .pill{position:absolute;top:.25rem;bottom:.25rem;left:.25rem;width:0;background:var(--ink);border-radius:999px;transition:transform .45s cubic-bezier(.5,0,.2,1),width .45s}
+.switch button[aria-pressed="true"]{color:var(--bg)}
+.track{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:2.5rem;transition:opacity .25s,transform .25s}
+.track.out{opacity:0;transform:translateY(.5rem)}
+.track h3{font-size:1.15rem;margin:0 0 .4rem}
+.track p{margin:0;color:var(--soft)}
+.scale{display:flex;gap:.35rem;margin-top:.6rem;flex-wrap:wrap}
+.scale span{font:700 .95rem "Bricolage Grotesque",sans-serif;width:2.1rem;height:2.1rem;display:grid;place-items:center;border:2px solid var(--ink);border-radius:50%}
+.scale span.top{background:var(--hl);border-color:var(--hl);color:#1B2A4A}
+ol.steps{list-style:none;padding:0;margin:2rem 0 0;counter-reset:s;display:grid;gap:1.75rem;max-width:42rem}
+ol.steps li{counter-increment:s;position:relative;padding-left:3.25rem}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:-.15rem;font:800 1.9rem "Bricolage Grotesque",sans-serif;color:var(--pen)}
+ol.steps strong{font-family:"Bricolage Grotesque",sans-serif;display:block;font-size:1.15rem}
+.timer{background:var(--card);border:2px solid var(--ink);border-radius:1.25rem;padding:2rem;display:flex;flex-wrap:wrap;align-items:center;gap:2rem;max-width:40rem}
+.ring{width:9rem;height:9rem;flex:none}
+.ring circle{fill:none;stroke-width:8}
+.ring .bgc{stroke:var(--grid)}.ring .fg{stroke:var(--pen);stroke-linecap:round;transform:rotate(-90deg);transform-origin:center;transition:stroke-dashoffset 1s linear}
+.ring text{font:800 1.6rem "Bricolage Grotesque",sans-serif;fill:var(--ink)}
+.btn{all:unset;cursor:pointer;background:var(--ink);color:var(--bg);font-weight:700;padding:.75rem 1.4rem;border-radius:.6rem;margin:.75rem .5rem 0 0;transition:transform .15s}
+.btn:active{transform:scale(.96)}.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.btn:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0 2rem}
+.chips button{all:unset;cursor:pointer;font-weight:700;font-size:.95rem;padding:.4rem .85rem;border:2px solid var(--ink);border-radius:.6rem;transition:background .25s,color .25s}
+.chips button[aria-pressed="true"]{background:var(--hl);border-color:var(--hl);color:#1B2A4A}
+.chips button:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+.cur{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(14rem,1fr);gap:2.5rem;transition:opacity .25s}
+@media (max-width:760px){.cur{grid-template-columns:1fr}}
+.units{list-style:none;padding:0;margin:0;counter-reset:u}
+.units li{counter-increment:u;display:flex;gap:.9rem;align-items:baseline;padding:.65rem 0;border-bottom:1px solid var(--grid)}
+.units li::before{content:counter(u);font:800 1rem "Bricolage Grotesque",sans-serif;color:var(--pen);min-width:1.5rem}
+.units label{flex:1;cursor:pointer}
+.units input{accent-color:var(--pen);width:1.1rem;height:1.1rem}
+.units li.done label{text-decoration:line-through;color:var(--soft)}
+.prog{height:.5rem;background:var(--grid);border-radius:1rem;overflow:hidden;margin:.4rem 0 1.25rem}
+.prog i{display:block;height:100%;background:var(--pen);width:0;transition:width .5s cubic-bezier(.5,0,.2,1)}
+.res a{display:block;color:var(--ink);padding:.7rem 0;border-bottom:1px solid var(--grid);text-decoration-color:var(--hl);text-decoration-thickness:3px;text-underline-offset:4px}
+.res small{display:block;color:var(--soft);font-size:.9rem}
+.ub{all:unset;cursor:pointer;flex:1}.ub:hover{text-decoration:underline;text-decoration-color:var(--hl);text-decoration-thickness:3px}.ub:focus-visible{outline:3px solid var(--pen)}
+.units li.done .ub{text-decoration:line-through;color:var(--soft)}
+.lesson{background:var(--card);border:2px solid var(--ink);border-radius:1rem;padding:1.5rem;margin-top:1.5rem;animation:rise .4s ease forwards}
+.lesson h3{margin:0 0 .5rem}.lesson h4{font-family:"Bricolage Grotesque",sans-serif;margin:1rem 0 .4rem}
+.know li{margin:.3rem 0}.vid{display:inline-block;color:var(--pen);font-weight:600;margin:.75rem 0}
+.opt{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;border:2px solid var(--grid);border-radius:.6rem;padding:.6rem .9rem;margin:.45rem 0;transition:border-color .2s,background .2s}
+.opt:hover:not(:disabled){border-color:var(--ink)}.opt:focus-visible{outline:3px solid var(--pen)}.opt.right{border-color:#2E9E5B;background:rgba(46,158,91,.15)}.opt.wrong{border-color:var(--pen);background:rgba(215,38,61,.12)}
+.qn,.why{color:var(--soft);margin:.4rem 0}.win{font-weight:700}
+.coin{display:inline-block;margin-left:.75rem;background:var(--hl);color:#1B2A4A;border-radius:999px;padding:.1rem .7rem;font-size:.9rem}
+.coin.pop{animation:pop .6s cubic-bezier(.3,1.6,.5,1)}@keyframes pop{50%{transform:scale(1.4) rotate(-8deg)}}
+.sheet{background:var(--bg);border-radius:.6rem;padding:.75rem 1.25rem;max-height:30rem;overflow:auto;margin-bottom:.5rem}
+.terms dt{font-weight:600}.terms dd{margin:0 0 .5rem;color:var(--soft)}
+.fab{all:unset;position:fixed;right:1.25rem;bottom:calc(1.25rem + env(safe-area-inset-bottom,0px));z-index:20;cursor:pointer;background:var(--ink);color:var(--bg);font:700 1rem "Bricolage Grotesque",sans-serif;padding:.85rem 1.3rem;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.2);transition:transform .2s}
+.fab:hover{transform:translateY(-2px)}.fab:focus-visible{outline:3px solid var(--pen);outline-offset:3px}
+.chat{position:fixed;right:1.25rem;bottom:calc(5rem + env(safe-area-inset-bottom,0px));z-index:20;width:min(24rem,calc(100vw - 2.5rem));height:min(32rem,70vh);background:var(--card);border:2px solid var(--ink);border-radius:1.25rem;display:flex;flex-direction:column;overflow:hidden;transform:translateY(1rem) scale(.97);opacity:0;pointer-events:none;transition:transform .3s cubic-bezier(.2,.7,.2,1),opacity .25s}
+.chat.open{transform:none;opacity:1;pointer-events:auto}
+.ch{padding:.9rem 1.1rem;border-bottom:2px solid var(--ink);font:700 1rem "Bricolage Grotesque",sans-serif;display:flex;justify-content:space-between;align-items:center}
+.ch button{all:unset;cursor:pointer;padding:0 .3rem}
+.msgs{flex:1;overflow:auto;padding:1rem;display:flex;flex-direction:column;gap:.6rem}
+.m{max-width:85%;padding:.6rem .85rem;border-radius:1rem;font-size:.95rem;line-height:1.5;white-space:pre-wrap}
+.m.u{align-self:flex-end;background:var(--hl);color:#1B2A4A}.m.a{align-self:flex-start;background:var(--bg)}
+.cin{display:flex;border-top:2px solid var(--ink)}.cin input{flex:1;min-width:0;border:0;padding:.85rem 1rem;font:inherit;background:transparent;color:var(--ink);outline:none}
+.cin button{all:unset;cursor:pointer;padding:0 1.1rem;font:700 1rem "Bricolage Grotesque",sans-serif;color:var(--pen)}
+.hero{position:relative;min-height:min(48rem,92vh);display:flex;flex-direction:column;justify-content:center}
+.hero h1{font-size:clamp(3rem,9vw,7.5rem);position:relative;z-index:2}
+.wrap::before{transform:scaleY(0);transform-origin:top;animation:grow 1.8s cubic-bezier(.65,0,.35,1) .1s forwards}
+@keyframes grow{to{transform:scaleY(1)}}
+.scrib{position:absolute;left:-14%;top:-22%;width:128%;height:140%;overflow:visible;pointer-events:none}
+.scrib path{fill:none;stroke:var(--pen);stroke-width:3;stroke-linecap:round;stroke-dasharray:1000;stroke-dashoffset:1000;animation:draw 1.4s cubic-bezier(.65,0,.35,1) 1.6s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.fls{position:absolute;inset:0;pointer-events:none;z-index:1}
+.fl{position:absolute;will-change:transform}
+.card{font-family:"Bricolage Grotesque",sans-serif;background:var(--card);border:2px solid var(--ink);border-radius:.9rem;padding:1rem 1.25rem;box-shadow:6px 6px 0 var(--ink);animation:drop 1.1s cubic-bezier(.2,.9,.3,1.25) both}
+.card b{display:block;font-size:2.8rem;line-height:1;font-weight:800}.card small{color:var(--soft);font-size:.85rem}
+.card.note{background:var(--hl);color:#1B2A4A;border-color:#1B2A4A;box-shadow:6px 6px 0 #1B2A4A}.card.note small{color:#1B2A4A}
+@keyframes drop{from{opacity:0;transform:translateY(-4rem) rotate(-10deg) scale(.9)}}
+.hero .btn{align-self:flex-start;margin-top:2rem;position:relative;z-index:2}
+.marq{overflow:hidden;border-block:2px solid var(--ink);padding:1.1rem 0;margin:0 -1.5rem}
+.mt{display:flex;width:max-content;animation:mq 45s linear infinite}
+.mt span{font:800 clamp(2rem,5vw,3.6rem)/1 "Bricolage Grotesque",sans-serif;color:transparent;-webkit-text-stroke:1.5px var(--ink);padding-right:.4em;white-space:nowrap}
+@keyframes mq{to{transform:translateX(-50%)}}
+.rv{opacity:0;transform:translateY(2.5rem);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}.rv.in{opacity:1;transform:none}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:30;opacity:.07;mix-blend-mode:multiply;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@media (max-width:1100px){.fl.hm{display:none}}@media (max-width:760px){.fls{display:none}}
+.fl{pointer-events:auto;cursor:grab;touch-action:none}.fl:active{cursor:grabbing}
+.cf{position:fixed;width:.6rem;height:.9rem;z-index:40;pointer-events:none;border-radius:2px}
+.toast{position:fixed;left:50%;top:calc(1rem + env(safe-area-inset-top,0px));z-index:41;background:var(--ink);color:var(--bg);font:700 1.05rem "Bricolage Grotesque",sans-serif;padding:.8rem 1.4rem;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:tin 2.6s cubic-bezier(.2,.9,.3,1.2) forwards}
+@keyframes tin{0%{transform:translate(-50%,-150%)}12%,85%{transform:translate(-50%,0)}100%{transform:translate(-50%,-150%)}}
+.coin.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);margin-left:.4rem}
+.qc{display:flex;gap:.4rem;padding:.5rem .75rem 0;flex-wrap:wrap}
+.qc button{all:unset;cursor:pointer;font:600 .8rem "Bricolage Grotesque",sans-serif;padding:.35rem .7rem;border-radius:999px;background:var(--bg);transition:background .2s,transform .15s}
+.qc button:hover{background:var(--hl);color:#1B2A4A;transform:translateY(-2px)}.qc button:focus-visible{outline:2px solid var(--pen)}
+.groups{display:grid;gap:1.1rem;margin:1rem 0 2.5rem}.gh{font:700 .72rem "Bricolage Grotesque",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);margin:0 0 .45rem}.grp .chips{margin:0}
+.ch2{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;flex-wrap:wrap}
+.unit{border:2px solid var(--ink);border-radius:1rem;background:var(--card);margin:0 0 1rem;overflow:hidden;animation:pin .6s cubic-bezier(.2,.9,.3,1.15) both}
+@keyframes pin{from{opacity:0;transform:translateY(1.5rem) scale(.97)}}
+.unit summary{cursor:pointer;display:flex;gap:.75rem;align-items:baseline;padding:.9rem 1.1rem;font-family:"Bricolage Grotesque",sans-serif;list-style:none}
+.unit summary::-webkit-details-marker{display:none}
+.un{color:var(--pen);font-weight:800;font-size:.85rem;white-space:nowrap}.ut{flex:1;font-weight:700}.uc{font-size:.85rem;color:var(--soft)}
+.sub{display:flex;align-items:center;gap:.6rem;padding:.55rem 1.1rem;border-top:1px solid var(--grid);flex-wrap:wrap}
+.sub input{accent-color:var(--pen);width:1.1rem;height:1.1rem}.sn{flex:1;min-width:10rem}.sub.done .sn{text-decoration:line-through;color:var(--soft)}
+.sb{all:unset;cursor:pointer;font:600 .8rem "Bricolage Grotesque",sans-serif;padding:.3rem .7rem;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--ink);color:var(--ink);transition:background .2s,transform .15s}
+.sb:hover{transform:translateY(-1px);background:var(--bg)}.sb.hot{background:var(--hl);box-shadow:none;color:#1B2A4A}.sb:focus-visible{outline:2px solid var(--pen)}
+.sub+.lesson{margin:0 1rem 1rem}
+.boards{margin:1rem 0 0;align-items:center}.boards[hidden]{display:none}.boards .gh{margin:0 .35rem 0 0}
+.ov{position:fixed;inset:0;z-index:25;background:rgba(18,26,44,.55);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}
+.ov.open{opacity:1;pointer-events:auto}
+.ovp{background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px);background-size:100% 2rem;width:min(64rem,100%);height:calc(100% - 2.5rem - env(safe-area-inset-top,0px));border-radius:1.5rem 1.5rem 0 0;overflow:auto;padding:1.5rem 1.5rem calc(2rem + env(safe-area-inset-bottom,0px));transform:translateY(100%);transition:transform .55s cubic-bezier(.2,.9,.3,1)}
+.ov.open .ovp{transform:none}
+.ovx{all:unset;cursor:pointer;position:sticky;top:0;float:right;width:2.6rem;height:2.6rem;display:grid;place-items:center;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:700;z-index:2;margin-left:1rem}
+.ovx:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+body.lock{overflow:hidden}.fab,.chat{z-index:27}
+.ub2{accent-color:var(--pen);width:1.2rem;height:1.2rem;align-self:center;margin:0}
+footer{padding:3rem 0 3rem 3.5rem;color:var(--soft);font-size:.95rem}
+@media (max-width:600px){.wrap::before{left:1.1rem}nav,header,section,footer{padding-left:1.4rem}nav a{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav><span>Margin<span id="coins" class="coin" aria-live="polite">🪙 0</span><span id="lvl" class="coin alt"></span><span id="stk" class="coin alt"></span></span><div><a href="#exams">Exams</a><a href="#subjects">Subjects</a><a href="#method">Method</a><a href="#focus">Focus</a></div></nav>
+<header class="hero">
+<div class="fls" aria-hidden="true">
+<div class="fl" data-d="1.2" data-r="6" style="top:12%;right:4%"><div class="card" style="animation-delay:.9s"><small>AP score</small><b>5</b><small>Calculus BC</small></div></div>
+<div class="fl hm" data-d=".5" data-r="-9" style="top:30%;right:27%"><div class="card" style="animation-delay:1.1s"><small>Unit 6</small><b style="font-size:1.6rem">∫ 2x dx = x² + C</b></div></div>
+<div class="fl" data-d=".8" data-r="-5" style="top:50%;right:13%"><div class="card" style="animation-delay:1.25s"><small>GCSE grade</small><b>9</b><small>Biology</small></div></div>
+<div class="fl" data-d="1.6" data-r="4" style="top:74%;right:3%"><div class="card note" style="animation-delay:1.45s"><small>Quiz passed · 80%</small><b style="font-size:1.5rem">+1 🪙</b></div></div>
+</div>
+<h1><span class="line">Revise less.</span><span class="line">Remember <span class="mark">more.<svg class="scrib" viewBox="0 0 300 120" preserveAspectRatio="none"><path pathLength="1000" vector-effect="non-scaling-stroke" d="M30 72C18 30 270 6 288 52c14 40-200 70-262 36C-2 70 70 26 170 26"/></svg></span></span></h1>
+<p class="lede">A calm, practical guide to preparing for AP exams and GCSEs: how each is scored, what to practise, and a timer to keep you honest.</p>
+<a class="btn" href="#exams">Start revising →</a>
+</header>
+<div class="marq" aria-hidden="true"><div class="mt"><span>Calculus · Biology · US History · Chemistry · Psychology · English Literature · Physics · Geography · Statistics · Spanish · </span><span>Calculus · Biology · US History · Chemistry · Psychology · English Literature · Physics · Geography · Statistics · Spanish · </span></div></div>
+
+<section id="exams">
+<h2>Pick your exams</h2>
+<div class="switch" role="group" aria-label="Exam system">
+<span class="pill"></span>
+<button aria-pressed="true" data-t="ap">AP (US)</button>
+<button aria-pressed="false" data-t="gcse">GCSE (UK)</button>
+</div>
+<div class="track" id="track"></div>
+</section>
+
+<section id="subjects">
+<h2>Choose a subject</h2>
+<p style="margin:0;color:var(--soft)">Tap a subject and its whole curriculum pops up. Tick a unit to complete all of it at once. Watch, read the notes, quiz yourself on every subtopic and tick it off. Pass a quiz with 70% or more to earn a coin.</p>
+<div class="chips boards" id="boards" role="group" aria-label="Exam board" hidden></div>
+<div class="chips" id="chips" role="group" aria-label="Subject"></div>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="Curriculum"><div class="ovp"><button class="ovx" id="ovx" aria-label="Close curriculum">✕</button><div class="cur" id="cur"></div></div></div>
+</section>
+
+<section id="method">
+<h2>A revision cycle that works</h2>
+<ol class="steps">
+<li><strong>Learn the spec, not the textbook</strong>Print the official course description or exam-board specification and tick off each point. It is the exact list of what can be examined.</li>
+<li><strong>Test before you feel ready</strong>Close the notes and write down everything you remember. The gaps you find are your study plan for the day.</li>
+<li><strong>Space it out</strong>Revisit each topic after one day, three days, a week, then a month. Short, repeated reviews beat one long cram.</li>
+<li><strong>Do past papers under time</strong>Mark them with the official scoring guidelines or mark schemes, then rewrite every answer that lost marks.</li>
+</ol>
+</section>
+
+<section id="focus">
+<h2>Focus for 25 minutes</h2>
+<div class="timer">
+<svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="bgc" cx="60" cy="60" r="52"/><circle class="fg" id="arc" cx="60" cy="60" r="52"/><text id="tt" x="60" y="68" text-anchor="middle">25:00</text></svg>
+<div>
+<p style="margin:0" id="msg">One topic, phone in another room. Take a 5-minute break when the ring closes.</p>
+<button class="btn" id="go">Start</button><button class="btn ghost" id="rs">Reset</button>
+</div>
+</div>
+</section>
+<footer>Exam dates change each year. Check the College Board and your exam board (AQA, Edexcel, OCR or WJEC) for this year’s timetable.</footer>
+</div>
+<script>
+const S={ap:{
+"Calculus AB":{u:["Limits and continuity","Differentiation: definition and basic rules","Differentiation: composite, implicit and inverse functions","Contextual applications of differentiation","Analytical applications of differentiation","Integration and accumulation of change","Differential equations","Applications of integration"],r:[["Khan Academy: AP Calculus AB","Free videos and practice for every unit","https://www.khanacademy.org/math/ap-calculus-ab"],["Paul’s Online Math Notes","Clear worked examples","https://tutorial.math.lamar.edu"]]},
+"Biology":{u:["Chemistry of life","Cell structure and function","Cellular energetics","Cell communication and cell cycle","Heredity","Gene expression and regulation","Natural selection","Ecology"],r:[["Khan Academy: AP Biology","Unit-by-unit lessons","https://www.khanacademy.org/science/ap-biology"],["Bozeman Science","Short concept videos","https://www.bozemanscience.com"]]},
+"US History":{u:["Period 1: 1491–1607","Period 2: 1607–1754","Period 3: 1754–1800","Period 4: 1800–1848","Period 5: 1844–1877","Period 6: 1865–1898","Period 7: 1890–1945","Period 8: 1945–1980","Period 9: 1980–present"],r:[["Khan Academy: AP US History","Lessons by period","https://www.khanacademy.org/humanities/us-history"],["Heimler’s History","Essay skills: DBQ, LEQ, SAQ","https://www.youtube.com/@heimlershistory"]]},
+"Psychology":{u:["Biological bases of behavior","Cognition","Development and learning","Social psychology and personality","Mental and physical health"],r:[["Crash Course Psychology","Fast overviews of key ideas","https://thecrashcourse.com"]]}},
+gcse:{
+"Maths":{u:["Number","Algebra","Ratio, proportion and rates of change","Geometry and measures","Probability","Statistics"],r:[["Corbettmaths","Videos, worksheets and the 5-a-day","https://corbettmaths.com"],["Maths Genie","Questions sorted by grade","https://www.mathsgenie.co.uk"]]},
+"Biology":{u:["Cell biology","Organisation","Infection and response","Bioenergetics","Homeostasis and response","Inheritance, variation and evolution","Ecology"],r:[["Cognito","Animated lessons by topic","https://cognitoedu.org"],["Free Science Lessons","Detailed videos for each spec point","https://www.freesciencelessons.co.uk"]]},
+"Chemistry":{u:["Atomic structure and the periodic table","Bonding, structure and properties of matter","Quantitative chemistry","Chemical changes","Energy changes","Rates and extent of chemical change","Organic chemistry","Chemical analysis","Chemistry of the atmosphere","Using resources"],r:[["Cognito","Animated lessons by topic","https://cognitoedu.org"],["Physics & Maths Tutor","Past papers by topic","https://www.physicsandmathstutor.com"]]},
+"English Language":{u:["Paper 1: reading fiction","Paper 1: descriptive or narrative writing","Paper 2: comparing non-fiction viewpoints","Paper 2: writing to present a viewpoint","Spoken language endorsement"],r:[["Mr Bruff","Question-by-question walkthroughs","https://www.youtube.com/@mrbruff"]]}}};
+const all={ap:["AP Central past exams","Official released free-response questions","https://apcentral.collegeboard.org"],gcse:["BBC Bitesize GCSE","Notes and quizzes for every subject","https://www.bbc.co.uk/bitesize/levels/z98jmp3"]};
+const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+["2-D Art and Design","3-D Art and Design","African American Studies","Art History","Biology","Calculus AB","Calculus BC","Chemistry","Chinese Language and Culture","Comparative Government and Politics","Computer Science A","Computer Science Principles","Drawing","English Language and Composition","English Literature and Composition","Environmental Science","European History","French Language and Culture","German Language and Culture","Human Geography","Italian Language and Culture","Japanese Language and Culture","Latin","Macroeconomics","Microeconomics","Music Theory","Physics 1","Physics 2","Physics C: Electricity and Magnetism","Physics C: Mechanics","Precalculus","Psychology","Research","Seminar","Spanish Language and Culture","Spanish Literature and Culture","Statistics","US Government and Politics","US History","World History: Modern"].forEach(n=>{if(!(n in S.ap))S.ap[n]=null});
+["Ancient History","Art and Design","Astronomy","Biology","Business","Chemistry","Chinese (Mandarin)","Citizenship Studies","Classical Civilisation","Combined Science","Computer Science","Dance","Design and Technology","Drama","Economics","Engineering","English Language","English Literature","Film Studies","Food Preparation and Nutrition","French","Geography","Geology","German","History","Italian","Latin","Maths","Media Studies","Music","Physical Education","Physics","Psychology","Religious Studies","Sociology","Spanish","Statistics"].forEach(n=>{if(!(n in S.gcse))S.gcse[n]=null});
+const ch=document.getElementById('chips'),cur=document.getElementById('cur');let tk='ap';
+function ld(k){try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return[]}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function subj(k){tk=k;const n=Object.keys(S[k]).sort();ch.innerHTML=n.map((s,i)=>`<button aria-pressed="${i==0}">${s}</button>`).join('');[...ch.children].forEach(b=>b.onclick=()=>{[...ch.children].forEach(x=>x.setAttribute('aria-pressed',x===b));show(b.textContent)});show(n[0])}
+let cs;async function show(s){cs=s;let d=S[tk][s];if(!d){const ck='m-u-'+tk+s;try{d=JSON.parse(localStorage.getItem(ck))}catch(e){}
+if(!d){cur.replaceChildren(el('p','why','Loading the '+s+' curriculum…'));const sample=await sp;if(cs!==s)return;
+if(!sample){cur.replaceChildren(el('p','why','This subject’s curriculum loads when the page is opened in Claude.'));return}
+try{const j=await sample.json(`List the official course units or topics for ${tk=='ap'?'AP':'GCSE'} ${s}${tk=='gcse'?` (${board} specification. If ${board} does not offer this subject, use the board that does and name it in the first unit)`:''}, in syllabus order. Return JSON only: {"u":[short unit names]}`,{modelTier:'default'});d={u:j.u.map(String),r:[]};try{localStorage.setItem(ck,JSON.stringify(d))}catch(e){}}catch(e){if(cs===s)cur.replaceChildren(el('p','why','The curriculum didn’t load. Tap the subject again to retry.'));return}
+if(cs!==s)return}S[tk][s]=d}
+const key='m-'+tk+'-'+s,done=ld(key);cur.style.opacity=0;setTimeout(()=>{
+cur.innerHTML=`<div><h3 style="margin:0">${s} curriculum</h3><div class="prog"><i id="pb"></i></div><ol class="units">${d.u.map((u,i)=>`<li class="${done.includes(i)?'done':''}"><button class="ub" data-i="${i}">${esc(u)}</button><input type="checkbox" aria-label="Mark ${esc(u)} done" id="u${i}" ${done.includes(i)?'checked':''}></li>`).join('')}</ol><div id="lesson"></div></div><div class="res"><h3 style="margin:0 0 .25rem">Resources</h3>${[...d.r,all[tk]].map(r=>`<a href="${r[2]}" target="_blank" rel="noopener">${r[0]}<small>${r[1]}</small></a>`).join('')}</div>`;
+const bar=()=>{document.getElementById('pb').style.width=(done.length/d.u.length*100)+'%'};
+cur.querySelectorAll('input').forEach((c,i)=>c.onchange=()=>{const j=done.indexOf(i);c.checked?j<0&&done.push(i):done.splice(j,1);c.closest('li').classList.toggle('done',c.checked);sv(key,done);bar()});
+cur.querySelectorAll('.ub').forEach(b=>b.onclick=()=>lesson(tk,s,+b.dataset.i,b.textContent));cur.style.opacity=1;requestAnimationFrame(bar)},200)}
+</script>
+<script>
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+function gc(){try{return +localStorage.getItem('m-coins')||0}catch(e){return 0}}
+function setC(n){try{localStorage.setItem('m-coins',n)}catch(e){}document.getElementById('coins').textContent='🪙 '+n;window.onCoins&&onCoins(n)}
+setC(gc());
+const localSample={async json(p){const r=await fetch('/api/generate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({kind:'notes',messages:[{role:'user',content:p+' Reply with the JSON object only, no other text.'}]})});
+if(r.status==429)throw{code:'rate_limited'};if(!r.ok)throw{code:'bad'};
+const t=(await r.json()).content.map(c=>c.text||'').join('');return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}};
+const sp=window.claude&&window.claude.use?window.claude.use('sample'):Promise.resolve(localSample);
+async function lesson(t,s,i,u){
+const L=document.getElementById('lesson');L.replaceChildren();L.className='lesson';
+const course=(t=='ap'?'AP ':'GCSE '+(t.slice(4)||'AQA')+' ')+s;L.append(el('h3',null,u));
+const body=el('div','why','Writing your notes… this can take 20–30 seconds.');
+const v=el('a','vid','▶ Watch videos on '+u);v.href='https://www.youtube.com/results?search_query='+encodeURIComponent(course+' '+u);v.target='_blank';v.rel='noopener';
+L.append(body,v);L.scrollIntoView({behavior:'smooth',block:'nearest'});
+const key='m-n2-'+t+s+i;let d=null;try{d=JSON.parse(localStorage.getItem(key))}catch(e){}
+if(!d||!Array.isArray(d.sections)){d=await gen(body,`You write revision notes for ${course}, unit "${u}". Return JSON only: {"sections":[3 to 5 objects {"h":heading,"points":[3 or 4 clear sentences a student must know for the exam]}],"terms":[4 to 6 objects {"t":key term,"d":one-sentence definition}]}. Accurate, exam-level, plain English.`,x=>Array.isArray(x.sections)&&x.sections.length,()=>lesson(t,s,i,u));if(!d)return;try{localStorage.setItem(key,JSON.stringify(d))}catch(e){}}
+body.replaceChildren();const sh=el('div','sheet');sh.append(el('p','qn',course+' revision notes'));d.sections.forEach(x=>{sh.append(el('h4',null,x.h));const ul=el('ul','know');(x.points||[]).forEach(p=>ul.append(el('li',null,p)));sh.append(ul)});if(d.terms&&d.terms.length){sh.append(el('h4',null,'Key terms'));const dl=el('dl','terms');d.terms.forEach(x=>dl.append(el('dt',null,x.t),el('dd',null,x.d)));sh.append(dl)}body.append(sh);
+const pb=el('button','btn','Download notes as PDF');pb.onclick=()=>pdf(course,u,d,pb);
+const qb=el('button','btn ghost','Quiz me');qb.onclick=async()=>{qb.remove();const qk='m-q-'+t+s+i;let q=null;try{q=JSON.parse(localStorage.getItem(qk))}catch(e){}
+if(!q){const st=el('div','why','Writing your quiz…');L.append(st);q=await gen(st,`Write a 5-question multiple-choice quiz for ${course}, unit "${u}", based on these notes: ${JSON.stringify(d.sections)}. Return JSON only: {"quiz":[5 objects {"q":string,"options":[4 strings],"answer":index 0-3,"why":one short sentence explaining the answer}]}`,x=>Array.isArray(x.quiz)&&x.quiz.length,()=>{st.remove();L.append(qb);qb.click()});if(!q)return;st.remove();try{localStorage.setItem(qk,JSON.stringify(q))}catch(e){}}
+quiz(q.quiz,L,t+s+i)};L.append(pb,qb)}
+async function gen(box,prompt,ok,retry){const sample=await sp;if(!sample){box.textContent='Notes and quizzes only load when this page is opened inside Claude (claude.ai or the Claude app). The video link still works.';return null}
+try{const x=await sample.json(prompt,{modelTier:'quick'});if(x&&ok(x))return x;throw {code:'bad'}}catch(e){const m={not_granted:'Claude needs your permission to write notes. Allow it when the page asks, or turn it on in this artifact’s Permissions menu.',rate_limited:'Too many requests just now. Wait a minute, then try again.',nokey:'Notes need an Anthropic API key. Tap Try again to enter one.',badkey:'That API key didn\u2019t work. Tap Try again to enter a new one.'};box.replaceChildren(el('p',null,m[e&&e.code]||'The notes didn’t come through properly.'));const r=el('button','btn','Try again');r.onclick=retry;box.append(r);return null}}
+const dp=window.claude&&window.claude.use?window.claude.use('downloads'):Promise.resolve({save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.append(a);a.click();a.remove()}});
+async function pdf(course,u,d,b){const dl=await dp;if(!dl||!window.jspdf){b.textContent='PDF download isn’t available here';b.disabled=true;return}
+const doc=new jspdf.jsPDF({unit:'pt',format:'a4'}),W=515,M=40;let y=56;
+const put=(txt,size,bold,gap)=>{doc.setFont('helvetica',bold?'bold':'normal');doc.setFontSize(size);doc.splitTextToSize(String(txt),W).forEach(l=>{if(y>800){doc.addPage();y=56}doc.text(l,M,y);y+=size*1.4});y+=gap||0};
+put(course+' revision notes',11,false,2);put(u,20,true,12);
+d.sections.forEach(x=>{put(x.h,13,true,4);x.points.forEach(p=>put('•  '+p,10.5,false,3));y+=8});
+if(d.terms&&d.terms.length){put('Key terms',13,true,4);d.terms.forEach(x=>put(x.t+': '+x.d,10.5,false,3))}
+try{await dl.save({filename:(course+' - '+u).replace(/[\\/:*?"<>|]/g,'')+'.pdf',data:doc.output('blob')});b.textContent='Notes downloaded'}catch(e){if(e.code!=='declined')b.textContent='Download didn’t work. Try again.'}}
+function quiz(Q,L,id){const box=el('div','quiz');L.append(box);let n=0,sc=0,cmb=0;
+const step=()=>{box.replaceChildren();if(n==Q.length)return end();const q=Q[n];
+box.append(el('p','qn',`Question ${n+1} of ${Q.length}`),el('h4',null,q.q));
+q.options.forEach((o,j)=>{const b=el('button','opt',o);b.onclick=()=>{const os=box.querySelectorAll('.opt');os.forEach(x=>x.disabled=true);const ok=j==q.answer;if(ok){sc++;cmb++}else cmb=0;b.animate(ok?[{transform:'scale(1)'},{transform:'scale(1.05)'},{transform:'scale(1)'}]:[{transform:'translateX(0)'},{transform:'translateX(-10px)'},{transform:'translateX(10px)'},{transform:'translateX(0)'}],{duration:380});b.classList.add(ok?'right':'wrong');os[q.answer].classList.add('right');box.append(el('p','why',q.why));if(cmb>1)box.append(el('p','win','🔥 '+cmb+' in a row!'));const nx=el('button','btn',n+1<Q.length?'Next question':'See score');nx.onclick=()=>{n++;step()};box.append(nx);nx.focus()};box.append(b)})};
+const end=()=>{const p=Math.round(sc/Q.length*100);box.append(el('h4',null,`You scored ${p}%`));
+if(p>=70){document.dispatchEvent(new CustomEvent('passed',{detail:id}));let w=[];try{w=JSON.parse(localStorage.getItem('m-won'))||[]}catch(e){}
+if(!w.includes(id)){w.push(id);try{localStorage.setItem('m-won',JSON.stringify(w))}catch(e){}setC(gc()+1);box.append(el('p','win','🪙 +1 coin earned!'));const c=document.getElementById('coins');c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');boom()}
+else box.append(el('p','why','You’ve already earned this unit’s coin.'))}
+else box.append(el('p','why','Score 70% or more to earn a coin. Review the notes and try again.'));
+const r=el('button','btn ghost','Retake quiz');r.onclick=()=>{n=0;sc=0;step()};box.append(r)};step()}
+</script>
+<script>
+const ov=document.getElementById('ov');function openOv(){ov.classList.add('open');document.body.classList.add('lock');setTimeout(()=>document.getElementById('ovx').focus(),300)}
+function closeOv(){ov.classList.remove('open');document.body.classList.remove('lock')}
+document.getElementById('ovx').onclick=closeOv;ov.onclick=e=>{if(e.target===ov)closeOv()};addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('open'))closeOv()});
+const BOARDS=['AQA','Pearson Edexcel','OCR','WJEC Eduqas','WJEC (Wales)','CCEA (N. Ireland)'];let board='AQA';try{board=localStorage.getItem('m-board')||'AQA'}catch(e){}
+const lt=()=>tk=='gcse'&&board!=='AQA'?'gcse'+board:tk;
+function drawBoards(){const B=document.getElementById('boards');B.hidden=tk!=='gcse';B.replaceChildren(el('span','gh','Exam board'));BOARDS.forEach(n=>{const b=el('button',null,n);b.setAttribute('aria-pressed',n===board);b.onclick=()=>{if(n===board)return;board=n;try{localStorage.setItem('m-board',n)}catch(e){}drawBoards();if(cs)show(cs)};B.append(b)})}
+const CAT={ap:{'Math & Computer Science':['Calculus AB','Calculus BC','Precalculus','Statistics','Computer Science A','Computer Science Principles'],'Sciences':['Biology','Chemistry','Environmental Science','Physics 1','Physics 2','Physics C: Mechanics','Physics C: Electricity and Magnetism'],'History & Social Sciences':['US History','World History: Modern','European History','African American Studies','US Government and Politics','Comparative Government and Politics','Human Geography','Macroeconomics','Microeconomics','Psychology'],'English':['English Language and Composition','English Literature and Composition'],'Arts':['Art History','Music Theory','2-D Art and Design','3-D Art and Design','Drawing'],'World Languages':['Chinese Language and Culture','French Language and Culture','German Language and Culture','Italian Language and Culture','Japanese Language and Culture','Latin','Spanish Language and Culture','Spanish Literature and Culture'],'Capstone':['Seminar','Research']},
+gcse:{'Core':['Maths','English Language','English Literature','Combined Science'],'Sciences':['Biology','Chemistry','Physics','Computer Science','Statistics','Astronomy','Geology'],'Humanities':['History','Geography','Religious Studies','Psychology','Sociology','Ancient History','Classical Civilisation','Citizenship Studies'],'Languages':['French','Spanish','German','Italian','Chinese (Mandarin)','Latin'],'Creative':['Art and Design','Design and Technology','Drama','Music','Dance','Film Studies','Media Studies'],'Practical & Business':['Business','Economics','Engineering','Food Preparation and Nutrition','Physical Education']}};
+function subj(k){tk=k;drawBoards();ch.replaceChildren();ch.className='groups';let first=null;
+for(const [g,list] of Object.entries(CAT[k])){const grp=el('div','grp'),row=el('div','chips');grp.append(el('p','gh',g));
+list.forEach(s=>{const b=el('button',null,s);b.setAttribute('aria-pressed','false');b.onclick=()=>{ch.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));openOv();show(s)};row.append(b);first=first||b});grp.append(row);ch.append(grp)}
+}
+async function show(s){cs=s;const ck='m-c-'+lt()+s;let c=null;try{c=JSON.parse(localStorage.getItem(ck))}catch(e){}
+if(!c){cur.replaceChildren(el('p','why',`Building the full ${s} curriculum… about 20 seconds.`));const known=S[tk][s]&&S[tk][s].u;
+const j=await gen(cur,`Give the full official course curriculum for ${tk=='ap'?'AP':'GCSE'} ${s}${tk=='gcse'?` (${board} specification. If ${board} does not offer this subject, use the board that does and name it in the first unit)`:''}${known?'. Use exactly these units in this order: '+known.join('; '):''}. Return JSON only: {"units":[{"name":unit name,"subs":[3 to 6 subtopic names]}]}`,x=>Array.isArray(x.units)&&x.units.length,()=>show(s));
+if(!j||cs!==s)return;c=j.units.map(u=>({name:String(u.name),subs:(u.subs||[]).map(String)}));try{localStorage.setItem(ck,JSON.stringify(c))}catch(e){}}
+if(cs!==s)return;
+const key='m2-'+lt()+'-'+s,done=ld(key),total=c.reduce((a,u)=>a+u.subs.length,0),course=(tk=='ap'?'AP ':'GCSE '+board+' ')+s,res=(S[tk][s]&&S[tk][s].r)||[];
+cur.replaceChildren();const left=el('div'),right=el('div','res'),head=el('div','ch2'),pct=el('span','qn'),bar=el('div','prog'),bi=el('i');
+head.append(el('h3',null,s+' curriculum'),pct);bar.append(bi);left.append(head,bar);
+const upd=()=>{pct.textContent=`${done.length}/${total} subtopics done`;bi.style.width=(total?done.length/total*100:0)+'%';left.querySelectorAll('.unit').forEach(u=>{const b=[...u.querySelectorAll('.sub input')],k=b.filter(x=>x.checked).length;u.querySelector('.uc').textContent=k+'/'+b.length;u.querySelector('.ub2').checked=b.length>0&&k===b.length})};
+c.forEach((u,ui)=>{const d=el('details','unit');d.open=true;d.style.animationDelay=Math.min(ui,10)*70+'ms';const sm=el('summary');const ub=el('input');ub.type='checkbox';ub.className='ub2';ub.setAttribute('aria-label','Mark all of '+u.name+' done');ub.onclick=e=>e.stopPropagation();ub.onchange=()=>{d.querySelectorAll('.sub input').forEach(x=>{if(x.checked!==ub.checked){x.checked=ub.checked;x.onchange()}});if(ub.checked)boom()};sm.append(ub,el('span','un','Unit '+(ui+1)),el('span','ut',u.name),el('span','uc'));d.append(sm);
+u.subs.forEach((t,si)=>{const id=ui+'-'+si,r=el('div','sub'),cb=el('input');cb.type='checkbox';cb.checked=done.includes(id);cb.dataset.id=lt()+s+id;cb.setAttribute('aria-label','Mark '+t+' done');r.classList.toggle('done',cb.checked);
+const tf=()=>{const j=done.indexOf(id);cb.checked?j<0&&done.push(id):j>=0&&done.splice(j,1);r.classList.toggle('done',cb.checked);sv(key,done);upd()};cb.onchange=tf;cb._tick=()=>{if(!cb.checked){cb.checked=true;tf()}};
+const v=el('a','sb','▶ Video');v.href='https://www.youtube.com/results?search_query='+encodeURIComponent(course+' '+t);v.target='_blank';v.rel='noopener';
+const nb=el('button','sb','Notes'),qb=el('button','sb hot','Quiz');nb.onclick=()=>openL(r,id,t,false);qb.onclick=()=>openL(r,id,t,true);
+r.append(cb,el('span','sn',t),v,nb,qb);d.append(r)});left.append(d)});
+right.append(el('h3',null,'Resources'));[...res,all[tk]].forEach(x=>{const a=el('a',null,x[0]);a.href=x[2];a.target='_blank';a.rel='noopener';a.append(el('small',null,x[1]));right.append(a)});
+cur.append(left,right);upd()}
+function openL(r,id,t,qz){let L=document.getElementById('lesson');if(!L){L=el('div');L.id='lesson'}r.after(L);
+lesson(lt(),cs,id,t).then(()=>{if(qz){const b=[...L.querySelectorAll('.btn')].find(x=>x.textContent==='Quiz me');b&&b.click()}})}
+document.addEventListener('passed',e=>{const cb=document.querySelector(`input[data-id="${CSS.escape(e.detail)}"]`);cb&&cb._tick&&cb._tick()});
+</script>
+<script>
+const D={ap:[
+{h:"How it’s scored",p:"Each exam is graded 1 to 5. Many colleges give credit for a 3 or above; selective ones often want a 4 or 5.",s:[1,2,3,4,5],top:[4,5]},
+{h:"When",p:"Exams run over two weeks in early May, mostly in a digital format through the Bluebook app."},
+{h:"What to practise",p:"Free-response questions carry heavy weight. Work through released FRQs from AP Central and study the scoring guidelines."},
+{h:"Popular courses",p:"Calculus AB and BC, Biology, Chemistry, US History, English Language, Psychology and Computer Science A."}],
+gcse:[
+{h:"How it’s graded",p:"Grades run from 9 (highest) to 1. A 4 is a standard pass and a 5 a strong pass.",s:[1,2,3,4,5,6,7,8,9],top:[7,8,9]},
+{h:"When",p:"Written exams usually run from mid-May to late June, with results in August."},
+{h:"What to practise",p:"Past papers with mark schemes from your exam board. Learn the command words: ‘explain’, ‘evaluate’ and ‘compare’ want different answers."},
+{h:"Core subjects",p:"English Language and Literature, Maths, and the Sciences, plus your chosen options such as History, Geography or a language."}]};
+const tr=document.getElementById('track'),bs=[...document.querySelectorAll('.switch button')],pill=document.querySelector('.pill');
+function render(k){subj(k);tr.innerHTML=D[k].map(c=>`<div><h3>${c.h}</h3><p>${c.p}</p>${c.s?`<div class="scale">${c.s.map(n=>`<span class="${c.top.includes(n)?'top':''}">${n}</span>`).join('')}</div>`:''}</div>`).join('')}
+function move(b){pill.style.width=b.offsetWidth+'px';pill.style.transform=`translateX(${b.offsetLeft-4}px)`}
+bs.forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-pressed')==='true')return;bs.forEach(x=>x.setAttribute('aria-pressed',x===b));move(b);tr.classList.add('out');setTimeout(()=>{render(b.dataset.t);tr.classList.remove('out')},250)});
+render('ap');requestAnimationFrame(()=>move(bs[0]));addEventListener('resize',()=>move(bs.find(b=>b.getAttribute('aria-pressed')==='true')));
+const C=2*Math.PI*52,arc=document.getElementById('arc'),tt=document.getElementById('tt'),go=document.getElementById('go');
+arc.style.strokeDasharray=C;let left=1500,id=null;
+function draw(){tt.textContent=`${String(Math.floor(left/60)).padStart(2,'0')}:${String(left%60).padStart(2,'0')}`;arc.style.strokeDashoffset=C*(left/1500)}
+draw();
+go.onclick=()=>{if(id){clearInterval(id);id=null;go.textContent='Resume';return}
+go.textContent='Pause';id=setInterval(()=>{left--;draw();if(left<=0){clearInterval(id);id=null;go.textContent='Start';left=1500;document.getElementById('msg').textContent='Session done. +1 coin! Take a 5-minute break, then go again.';setC(gc()+1);boom();setTimeout(draw,1200)}},1000)};
+document.getElementById('rs').onclick=()=>{clearInterval(id);id=null;left=1500;go.textContent='Start';draw()};
+</script>
+<button class="fab" id="fab" aria-expanded="false">💬 Ask Bradley</button>
+<div class="chat" id="chat" role="dialog" aria-label="Bradley, study tutor"><div class="ch">Bradley · your study tutor<button id="cx" aria-label="Close">✕</button></div><div class="msgs" id="msgs" aria-live="polite"></div><div class="qc"><button>Explain it simply</button><button>Quiz me</button><button>Memory trick</button><button>Fun fact</button></div><div class="cin"><input id="cq" placeholder="Ask about any topic…" aria-label="Your question"><button id="csend">Send</button></div></div>
+<script>
+const SYS='You are Bradley, a friendly, encouraging study tutor for students taking AP exams and GCSEs. Explain clearly in short steps with simple examples, and check understanding with a quick question when useful. If a student asks for homework or coursework answers, guide them to work it out rather than just giving the answer. Keep replies under 150 words unless asked for more. Write plain text with no markdown symbols.';
+const chat=document.getElementById('chat'),fab=document.getElementById('fab'),msgs=document.getElementById('msgs'),cq=document.getElementById('cq');let hist=[];
+function addM(t,w){const m=el('div','m '+w,t);msgs.append(m);msgs.scrollTop=msgs.scrollHeight;return m}
+function tog(o){chat.classList.toggle('open',o);fab.setAttribute('aria-expanded',o);if(o){if(!msgs.children.length)addM('Hi! I’m Bradley. Ask me to explain a topic, check your working, or test you on anything from your AP or GCSE courses.','a');cq.focus()}}
+fab.onclick=()=>tog(!chat.classList.contains('open'));document.getElementById('cx').onclick=()=>tog(false);
+async function send(){const q=cq.value.trim();if(!q)return;cq.value='';addM(q,'u');hist.push({role:'user',content:q});const w=addM('Thinking…','a');
+
+const ctx=cs?` The student currently has ${tk=='ap'?'AP':'GCSE '+board} ${cs} open.`:'';
+try{const r=await fetch('/api/generate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({kind:'chat',system:SYS+ctx,messages:hist.slice(-19)})});
+if(r.status==401){try{localStorage.removeItem('m-key')}catch(e){}throw 0}if(!r.ok)throw 0;
+const t=(await r.json()).content.map(c=>c.text||'').join('');w.textContent=t;hist.push({role:'assistant',content:t});msgs.scrollTop=msgs.scrollHeight}
+catch(e){w.textContent='Sorry, that didn’t go through. Check your connection and try again.';hist.pop()}}
+document.getElementById('csend').onclick=send;cq.onkeydown=e=>{if(e.key==='Enter')send()};
+</script>
+<script>
+(()=>{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('section').forEach(s=>{s.classList.add('rv');io.observe(s)});
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+const fl=[...document.querySelectorAll('.fl')];let mx=0,my=0,cx=0,cy=0;
+addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});
+(function f(){cx+=(mx-cx)*.06;cy+=(my-cy)*.06;const sy=scrollY;
+if(sy<innerHeight*1.2)fl.forEach(c=>{const d=+c.dataset.d;c.style.transform=`translate(${cx*d*50+(c._x||0)}px,${cy*d*50-sy*d*.35+(c._y||0)}px) rotate(${+c.dataset.r+cx*d*6}deg)`});requestAnimationFrame(f)})()})();
+</script>
+<script>
+const COL=['#F5D547','#D7263D','#1B2A4A','#4C8DFF','#2E9E5B'];
+function boom(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<60;i++){const p=el('span','cf');p.style.background=COL[i%5];p.style.left=innerWidth/2+'px';p.style.top=innerHeight/3+'px';document.body.append(p);
+const a=Math.random()*Math.PI*2,v=150+Math.random()*350;p.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${Math.cos(a)*v}px,${Math.sin(a)*v+400}px) rotate(${Math.random()*720}deg)`,opacity:0}],{duration:1400+Math.random()*800,easing:'cubic-bezier(.1,.8,.3,1)'}).onfinish=()=>p.remove()}}
+function toast(t){const x=el('div','toast',t);document.body.append(x);setTimeout(()=>x.remove(),2700)}
+const LV=['Fresher','Note-taker','Highlighter','Scholar','Ace','Legend'];let lastLv=null;
+window.onCoins=n=>{const l=Math.min(Math.floor(n/5),LV.length-1);document.getElementById('lvl').textContent=`Lv ${l+1} · ${LV[l]}`;if(lastLv!==null&&l>lastLv){toast(`Level up! You’re now a ${LV[l]} 🎉`);boom()}lastLv=l};onCoins(gc());
+(()=>{let s={d:'',n:0};try{s=JSON.parse(localStorage.getItem('m-stk'))||s}catch(e){}const t=new Date().toDateString(),y=new Date(Date.now()-864e5).toDateString();
+if(s.d!==t){s.n=s.d===y?s.n+1:1;s.d=t;try{localStorage.setItem('m-stk',JSON.stringify(s))}catch(e){}if(s.n>1)setTimeout(()=>toast(`🔥 ${s.n}-day streak! Keep it going`),2200)}
+document.getElementById('stk').textContent=`🔥 ${s.n}`})();
+document.querySelectorAll('.qc button').forEach(b=>b.onclick=()=>{cq.value={'Explain it simply':'Explain the topic I’m studying simply, like I’m new to it.','Quiz me':'Ask me one exam-style question on what I’m studying, then wait for my answer.','Memory trick':'Give me a fun memory trick for a key fact in what I’m studying.','Fun fact':'Tell me a surprising fun fact related to what I’m studying.'}[b.textContent];send()});
+document.querySelectorAll('.fl').forEach(c=>{let sx,sy,ox,oy;c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);sx=e.clientX;sy=e.clientY;ox=c._x||0;oy=c._y||0;c.style.zIndex=5};
+c.onpointermove=e=>{if(sx==null)return;c._x=ox+e.clientX-sx;c._y=oy+e.clientY-sy};c.onpointerup=()=>{sx=null}});
+</script>
+</body>
+</html>
