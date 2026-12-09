@@ -154,6 +154,7 @@ body:not(.authed) .wrap,body:not(.authed) .fab,body:not(.authed) .chat,body:not(
 .aubox input{font:inherit;padding:.8rem 1rem;border:2px solid var(--ink);border-radius:.6rem;background:var(--bg);color:var(--ink)}
 .aubox input:focus-visible{outline:3px solid var(--pen);outline-offset:1px}
 .aubox .btn{text-align:center;margin:.2rem 0 0}.aubox .sb{justify-self:start}
+.caret{display:inline-block;width:.5rem;height:1em;background:var(--pen);margin-left:3px;vertical-align:-.15em;animation:bl 1s steps(2) infinite}@keyframes bl{50%{opacity:0}}
 footer{padding:3rem 0 3rem 3.5rem;color:var(--soft);font-size:.95rem}
 @media (max-width:600px){.wrap::before{left:1.1rem}nav,header,section,footer{padding-left:1.4rem}nav a{display:none}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}}
@@ -257,15 +258,36 @@ const localSample={async json(p){const r=await fetch('/api/generate',{method:'PO
 if(r.status==429)throw{code:'rate_limited'};if(!r.ok)throw{code:'bad'};
 const t=(await r.json()).content.map(c=>c.text||'').join('');return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}};
 const sp=window.claude&&window.claude.use?window.claude.use('sample'):Promise.resolve(localSample);
+const aiFetch=p=>fetch('/api/generate',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+(window.__tok||'')},body:JSON.stringify(p)});
+function errMsg(e){return({rate_limited:'Too many requests just now. Wait a minute, then try again.',login_required:'Please log in again.',nokey:'This needs an Anthropic API key. Tap Try again to enter one.'})[e&&e.code]||'That didn’t come through properly.'}
+const caret=()=>el('span','caret');
+async function streamAI(prompt,onText,kind){const r=await aiFetch({kind:kind||'notes',stream:true,messages:[{role:'user',content:prompt}]});
+if(!r.ok){const e=new Error('http');e.code=r.status==429?'rate_limited':r.status==401?'login_required':'bad';throw e}
+const rd=r.body.getReader(),dec=new TextDecoder();let buf='',txt='';
+for(;;){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});const lines=buf.split('\n');buf=lines.pop();
+for(const ln of lines){if(!ln.startsWith('data:'))continue;try{const j=JSON.parse(ln.slice(5));if(j.type==='content_block_delta'&&j.delta&&j.delta.text){txt+=j.delta.text;onText(txt)}}catch(e){}}}
+return txt}
+function parseNotes(txt){const d={sections:[],terms:[]};let cur=null,terms=false;
+for(let ln of txt.replace(/\*\*/g,'').split('\n')){ln=ln.trim();if(!ln)continue;
+if(ln.startsWith('## ')){const h=ln.slice(3).trim();if(/^key terms/i.test(h)){terms=true;cur=null}else{terms=false;cur={h,points:[]};d.sections.push(cur)}}
+else if(terms){const m=ln.replace(/^[-*]\s*/,'').match(/^([^:]+):\s*(.*)$/);if(m)d.terms.push({t:m[1],d:m[2]})}
+else if(cur&&/^[-*•]\s/.test(ln))cur.points.push(ln.replace(/^[-*•]\s*/,''))}
+return d}
+function parseCur(txt){const c=[];for(let ln of txt.replace(/\*\*/g,'').split('\n')){ln=ln.trim();if(ln.startsWith('## '))c.push({name:ln.slice(3).trim(),subs:[]});else if(c.length&&/^[-*•]\s/.test(ln))c[c.length-1].subs.push(ln.replace(/^[-*•]\s*/,''))}return c}
+function renderSheet(sh,d,course,live){sh.replaceChildren(el('p','qn',course+' revision notes'));d.sections.forEach(x=>{sh.append(el('h4',null,x.h));const ul=el('ul','know');x.points.forEach(p=>ul.append(el('li',null,p)));sh.append(ul)});
+if(d.terms.length){sh.append(el('h4',null,'Key terms'));const dl=el('dl','terms');d.terms.forEach(x=>dl.append(el('dt',null,x.t),el('dd',null,x.d)));sh.append(dl)}if(live)sh.append(caret())}
 async function lesson(t,s,i,u){
 const L=document.getElementById('lesson');L.replaceChildren();L.className='lesson';
-const course=tname(t)+s;L.append(el('h3',null,u));
-const body=el('div','why','Writing your notes… this can take 20–30 seconds.');
+const course=tname(t)+s;L.append(el('h3',null,u));const body=el('div');
 const v=el('a','vid','▶ Watch videos on '+u);v.href='https://www.youtube.com/results?search_query='+encodeURIComponent(course+' '+u);v.target='_blank';v.rel='noopener';
 L.append(body,v);L.scrollIntoView({behavior:'smooth',block:'nearest'});
 const key='m-n2-'+t+s+i;let d=null;try{d=JSON.parse(localStorage.getItem(key))}catch(e){}
-if(!d||!Array.isArray(d.sections)){d=await gen(body,`You write revision notes for ${course}, unit "${u}". Return JSON only: {"sections":[3 to 5 objects {"h":heading,"points":[3 or 4 clear sentences a student must know for the exam]}],"terms":[4 to 6 objects {"t":key term,"d":one-sentence definition}]}. Accurate, exam-level, plain English.`,x=>Array.isArray(x.sections)&&x.sections.length,()=>lesson(t,s,i,u));if(!d)return;try{localStorage.setItem(key,JSON.stringify(d))}catch(e){}}
-body.replaceChildren();const sh=el('div','sheet');sh.append(el('p','qn',course+' revision notes'));d.sections.forEach(x=>{sh.append(el('h4',null,x.h));const ul=el('ul','know');(x.points||[]).forEach(p=>ul.append(el('li',null,p)));sh.append(ul)});if(d.terms&&d.terms.length){sh.append(el('h4',null,'Key terms'));const dl=el('dl','terms');d.terms.forEach(x=>dl.append(el('dt',null,x.t),el('dd',null,x.d)));sh.append(dl)}body.append(sh);
+const sh=el('div','sheet');
+if(d&&Array.isArray(d.sections)){renderSheet(sh,d,course);body.append(sh)}
+else{const note=el('p','why','Writing your notes…');body.append(note,sh);
+try{const txt=await streamAI(`You write revision notes for ${course}, unit "${u}". Use exactly this plain-text format and nothing else:\n## Heading\n- a clear sentence a student must know for the exam\n(3 to 5 headings, each with 3 or 4 bullets), then finally:\n## Key terms\nTerm: one-sentence definition\n(4 to 6 lines). Accurate, exam-level, plain English, no other symbols.`,tx=>{note.remove();renderSheet(sh,parseNotes(tx),course,true)});
+d=parseNotes(txt);if(!d.sections.length)throw 0;renderSheet(sh,d,course);try{localStorage.setItem(key,JSON.stringify(d))}catch(e){}}
+catch(e){body.replaceChildren(el('p',null,errMsg(e)));const r=el('button','btn','Try again');r.onclick=()=>lesson(t,s,i,u);body.append(r);return}}
 const pb=el('button','btn','Download notes as PDF');pb.onclick=()=>pdf(course,u,d,pb);
 const qb=el('button','btn ghost','Quiz me');qb.onclick=async()=>{qb.remove();const qk='m-q-'+t+s+i;let q=null;try{q=JSON.parse(localStorage.getItem(qk))}catch(e){}
 if(!q){const st=el('div','why','Writing your quiz…');L.append(st);q=await gen(st,`Write a 5-question multiple-choice quiz for ${course}, unit "${u}", based on these notes: ${JSON.stringify(d.sections)}. Return JSON only: {"quiz":[5 objects {"q":string,"options":[4 strings],"answer":index 0-3,"why":one short sentence explaining the answer}]}`,x=>Array.isArray(x.quiz)&&x.quiz.length,()=>{st.remove();L.append(qb);qb.click()});if(!q)return;st.remove();try{localStorage.setItem(qk,JSON.stringify(q))}catch(e){}}
@@ -314,9 +336,10 @@ for(const [g,list] of Object.entries(CAT[k])){const grp=el('div','grp'),row=el('
 list.forEach(s=>{const b=el('button',null,s);b.setAttribute('aria-pressed','false');b.onclick=()=>{ch.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));openOv();show(s)};row.append(b);first=first||b});grp.append(row);ch.append(grp)}
 }
 async function show(s){cs=s;const ck='m-c-'+lt()+s;let c=null;try{c=JSON.parse(localStorage.getItem(ck))}catch(e){}
-if(!c){cur.replaceChildren(el('p','why',`Building the full ${s} curriculum… about 20 seconds.`));const known=S[tk][s]&&S[tk][s].u;
-const j=await gen(cur,`Give the full official course curriculum for ${tk=='ap'?'AP':TL[tk]} ${s}${tk!=='ap'?` (${board} specification. If ${board} does not offer this subject, use the board that does and name it in the first unit)`:''}${known?'. Use exactly these units in this order: '+known.join('; '):''}. Return JSON only: {"units":[{"name":unit name,"subs":[3 to 6 subtopic names]}]}`,x=>Array.isArray(x.units)&&x.units.length,()=>show(s));
-if(!j||cs!==s)return;c=j.units.map(u=>({name:String(u.name),subs:(u.subs||[]).map(String)}));try{localStorage.setItem(ck,JSON.stringify(c))}catch(e){}}
+if(!c){const known=S[tk][s]&&S[tk][s].u,live=el('div','sheet');cur.replaceChildren(el('p','why',`Building the full ${s} curriculum…`),live);
+try{const txt=await streamAI(`Give the full official course curriculum for ${tk=='ap'?'AP':TL[tk]} ${s}${tk!=='ap'?` (${board} specification. If ${board} does not offer this subject, use the board that does and name it in the first unit)`:''}${known?'. Use exactly these units in this order: '+known.join('; '):''}. Use exactly this plain-text format and nothing else:\n## Unit name\n- subtopic name\n(3 to 6 subtopics per unit, every unit in syllabus order).`,tx=>{if(cs!==s)return;live.replaceChildren();parseCur(tx).forEach((u,ui)=>{live.append(el('h4',null,'Unit '+(ui+1)+': '+u.name));const ul=el('ul','know');u.subs.forEach(x=>ul.append(el('li',null,x)));live.append(ul)});live.append(caret())});
+if(cs!==s)return;c=parseCur(txt);if(!c.length)throw 0;try{localStorage.setItem(ck,JSON.stringify(c))}catch(e){}}
+catch(e){if(cs===s){cur.replaceChildren(el('p',null,errMsg(e)));const r=el('button','btn','Try again');r.onclick=()=>show(s);cur.append(r)}return}}
 if(cs!==s)return;
 const key='m2-'+lt()+'-'+s,done=ld(key),total=c.reduce((a,u)=>a+u.subs.length,0),course=lbl()+s,res=(S[tk][s]&&S[tk][s].r)||[];
 cur.replaceChildren();const left=el('div'),right=el('div','res'),head=el('div','ch2'),pct=el('span','qn'),bar=el('div','prog'),bi=el('i');
