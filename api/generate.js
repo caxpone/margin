@@ -37,6 +37,13 @@ module.exports = async (req, res) => {
     return res.status(405).json({ error: 'POST only' });
   }
 
+  // Only logged-in users can use the AI features.
+  const uid = await who(req);
+
+  if (!uid) {
+    return res.status(401).json({ error: 'login_required' });
+  }
+
   // Limit requests per visitor.
   const ip = (req.headers['x-forwarded-for'] || 'unknown')
     .split(',')[0];
