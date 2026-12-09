@@ -162,10 +162,10 @@ footer{padding:3rem 0 3rem 3.5rem;color:var(--soft);font-size:.95rem}
 </head>
 <body class="authed">
 <div class="au" id="au"><div class="aubox"><button id="auc" aria-label="Close" style="all:unset;cursor:pointer;position:absolute;right:1rem;top:.75rem;font-size:1.2rem">✕</button><h2>Margin</h2><p class="why" id="aum">Log in to start revising.</p>
-<input id="aue" type="email" placeholder="Email" autocomplete="email" aria-label="Email"><input id="aup" type="password" placeholder="Password (8+ characters)" autocomplete="current-password" aria-label="Password"><input id="arc" type="text" placeholder="Referral code" autocomplete="off" aria-label="Referral code" style="display:none">
+<input id="aue" type="email" placeholder="Email" autocomplete="email" aria-label="Email"><input id="aup" type="password" placeholder="Password (8+ characters)" autocomplete="current-password" aria-label="Password"><input id="apc" type="password" placeholder="Type your password again" autocomplete="new-password" aria-label="Confirm password" style="display:none"><input id="arc" type="text" placeholder="Referral code" autocomplete="off" aria-label="Referral code" style="display:none">
 <button class="btn" id="aug">Log in</button><button class="sb" id="aus">New here? Create an account</button><button class="sb" id="aur">Forgot password?</button></div></div>
 <div class="wrap">
-<nav><span>Margin<span id="coins" class="coin" aria-live="polite">🪙 0</span><span id="lvl" class="coin alt"></span><span id="stk" class="coin alt"></span></span><div><a href="#" onclick="needLogin();return false">Log in</a><a href="#exams">Exams</a><a href="#subjects">Subjects</a><a href="#rewards">Rewards</a><a href="#method">Method</a><a href="#focus">Focus</a></div></nav>
+<nav><span>Margin<span id="coins" class="coin" aria-live="polite">🪙 0</span><span id="lvl" class="coin alt"></span><span id="stk" class="coin alt"></span></span><div><a href="#" onclick="needLogin();return false">Log in</a><a href="#account" onclick="if(!window.__tok){needLogin();return false}">Account</a><a href="#exams">Exams</a><a href="#subjects">Subjects</a><a href="#rewards">Rewards</a><a href="#method">Method</a><a href="#focus">Focus</a></div></nav>
 <header class="hero">
 <div class="fls" aria-hidden="true">
 <div class="fl" data-d="1.2" data-r="6" style="top:12%;right:4%"><div class="card" style="animation-delay:.9s"><small>AP score</small><b>5</b><small>Calculus BC</small></div></div>
@@ -214,6 +214,13 @@ footer{padding:3rem 0 3rem 3.5rem;color:var(--soft);font-size:.95rem}
 <div class="ladder" id="ladder"></div>
 <h3 style="margin:2rem 0 .75rem">Shop</h3>
 <div class="shop" id="shop"></div>
+</section>
+<section id="account">
+<style>.acct-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.75rem;max-width:44rem}.acct-card{background:var(--card);border-radius:.8rem;padding:1rem;box-shadow:inset 0 0 0 1px var(--grid)}.acct-card small{display:block;color:var(--soft)}.acct-card b{display:block;font:800 1.4rem "Bricolage Grotesque",sans-serif;margin-top:.25rem;overflow-wrap:anywhere}</style>
+<h2>My account</h2>
+<p style="margin:0;color:var(--soft)">Your progress follows your account on every device.</p>
+<div id="acct" style="margin-top:1.25rem"></div>
+<button class="btn ghost" id="lo">Sign out</button>
 </section>
 <section id="method">
 <h2>A revision cycle that works</h2>
@@ -347,9 +354,9 @@ try{await dl.save({filename:(course+' - '+u).replace(/[\\/:*?"<>|]/g,'')+'.pdf',
 function quiz(Q,L,id){const box=el('div','quiz');L.append(box);let n=0,sc=0,cmb=0;
 const step=()=>{box.replaceChildren();if(n==Q.length)return end();const q=Q[n];
 box.append(el('p','qn',`Question ${n+1} of ${Q.length}`),el('h4',null,q.q));
-q.options.forEach((o,j)=>{const b=el('button','opt',o);b.onclick=()=>{const os=box.querySelectorAll('.opt');os.forEach(x=>x.disabled=true);const ok=j==q.answer;if(ok){sc++;cmb++}else cmb=0;b.animate(ok?[{transform:'scale(1)'},{transform:'scale(1.05)'},{transform:'scale(1)'}]:[{transform:'translateX(0)'},{transform:'translateX(-10px)'},{transform:'translateX(10px)'},{transform:'translateX(0)'}],{duration:380});b.classList.add(ok?'right':'wrong');os[q.answer].classList.add('right');box.append(el('p','why',q.why));if(cmb>1)box.append(el('p','win','🔥 '+cmb+' in a row!'));const nx=el('button','btn',n+1<Q.length?'Next question':'See score');nx.onclick=()=>{n++;step()};box.append(nx);nx.focus()};box.append(b)})};
+q.options.forEach((o,j)=>{const b=el('button','opt',o);b.onclick=()=>{const os=box.querySelectorAll('.opt');os.forEach(x=>x.disabled=true);const ok=j==q.answer;recStat('a',ok);if(ok){sc++;cmb++}else cmb=0;b.animate(ok?[{transform:'scale(1)'},{transform:'scale(1.05)'},{transform:'scale(1)'}]:[{transform:'translateX(0)'},{transform:'translateX(-10px)'},{transform:'translateX(10px)'},{transform:'translateX(0)'}],{duration:380});b.classList.add(ok?'right':'wrong');os[q.answer].classList.add('right');box.append(el('p','why',q.why));if(cmb>1)box.append(el('p','win','🔥 '+cmb+' in a row!'));const nx=el('button','btn',n+1<Q.length?'Next question':'See score');nx.onclick=()=>{n++;step()};box.append(nx);nx.focus()};box.append(b)})};
 const end=()=>{const p=Math.round(sc/Q.length*100);box.append(el('h4',null,`You scored ${p}%`));
-if(p>=70){praise('Well done! You scored '+p+'%');document.dispatchEvent(new CustomEvent('passed',{detail:id}));let w=[];try{w=JSON.parse(localStorage.getItem('m-won'))||[]}catch(e){}
+if(p>=70){recQuiz(id);praise('Well done! You scored '+p+'%');document.dispatchEvent(new CustomEvent('passed',{detail:id}));let w=[];try{w=JSON.parse(localStorage.getItem('m-won'))||[]}catch(e){}
 if(!w.includes(id)){w.push(id);try{localStorage.setItem('m-won',JSON.stringify(w))}catch(e){}earn(1);box.append(el('p','win','🪙 +1 coin earned!'));const c=document.getElementById('coins');c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');boom()}
 else box.append(el('p','why','You’ve already earned this unit’s coin.'))}
 else box.append(el('p','why','Score 70% or more to earn a coin. Review the notes and try again.'));
@@ -390,7 +397,7 @@ head.append(el('h3',null,s+' curriculum'),pct);bar.append(bi);left.append(head,b
 const upd=()=>{pct.textContent=`${done.length}/${total} subtopics done`;bi.style.width=(total?done.length/total*100:0)+'%';left.querySelectorAll('.unit').forEach(u=>{const b=[...u.querySelectorAll('.sub input')],k=b.filter(x=>x.checked).length;u.querySelector('.uc').textContent=k+'/'+b.length;u.querySelector('.ub2').checked=b.length>0&&k===b.length})};
 c.forEach((u,ui)=>{const d=el('details','unit');d.open=true;d.style.animationDelay=Math.min(ui,10)*70+'ms';const sm=el('summary');const ub=el('input');ub.type='checkbox';ub.className='ub2';ub.setAttribute('aria-label','Mark all of '+u.name+' done');ub.onclick=e=>e.stopPropagation();ub.onchange=()=>{d.querySelectorAll('.sub input').forEach(x=>{if(x.checked!==ub.checked){x.checked=ub.checked;x.onchange()}});if(ub.checked)boom()};sm.append(ub,el('span','un','Unit '+(ui+1)),el('span','ut',u.name),el('span','uc'));d.append(sm);
 u.subs.forEach((t,si)=>{const id=ui+'-'+si,r=el('div','sub'),cb=el('input');cb.type='checkbox';cb.checked=done.includes(id);cb.dataset.id=lt()+s+id;cb.setAttribute('aria-label','Mark '+t+' done');r.classList.toggle('done',cb.checked);
-const tf=(q)=>{const j=done.indexOf(id);if(cb.checked&&j<0){done.push(id);if(!q)praise('Well done! You finished '+t)}else if(!cb.checked&&j>=0)done.splice(j,1);r.classList.toggle('done',cb.checked);sv(key,done);upd()};cb.onchange=()=>tf();cb._tick=()=>{if(!cb.checked){cb.checked=true;tf(true)}};
+const tf=(q)=>{const j=done.indexOf(id);if(cb.checked&&j<0){done.push(id);recSub(s,lt()+'|'+s+'|'+id);if(!q)praise('Well done! You finished '+t)}else if(!cb.checked&&j>=0)done.splice(j,1);r.classList.toggle('done',cb.checked);sv(key,done);upd()};cb.onchange=()=>tf();cb._tick=()=>{if(!cb.checked){cb.checked=true;tf(true)}};
 const v=el('a','sb','▶ Top video');v.href=ytTop(course+' '+t);v.target='_blank';v.rel='noopener';
 const nb=el('button','sb','Notes'),qb=el('button','sb hot','Quiz');nb.onclick=()=>openL(r,id,t,false);qb.onclick=()=>openL(r,id,t,true);
 r.append(cb,el('span','sn',t),v,nb,qb);d.append(r)});left.append(d)});
@@ -474,6 +481,16 @@ root.setAttribute('width','100%');root.removeAttribute('height');root.style.maxW
 const f=el('figure');f.style.cssText='margin:1rem 0;background:var(--card);border-radius:.6rem;padding:1rem';f.append(document.importNode(root,true),el('figcaption','why','Diagram'));return f}
 function praise(msg){if(!document.getElementById('praise-css')){const st=document.createElement('style');st.id='praise-css';st.textContent='.praise{position:fixed;left:50%;top:32%;transform:translateX(-50%);z-index:60;background:var(--card);border:2px solid var(--ink);border-radius:1.25rem;padding:1.25rem 2rem;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.28);animation:praiseIn .5s cubic-bezier(.3,1.6,.5,1);pointer-events:none;min-width:14rem}.praise .pe{font-size:2.6rem;line-height:1}.praise b{display:block;margin-top:.4rem;font:800 1.6rem "Bricolage Grotesque",sans-serif;color:var(--ink)}.praise span{display:block;color:var(--soft);margin-top:.25rem}@keyframes praiseIn{from{opacity:0;transform:translate(-50%,-16px) scale(.92)}}';document.head.append(st)}
 const b=el('div','praise');b.append(el('div','pe','🎉'),el('b',null,msg),el('span',null,'Keep it up. Every step counts.'));document.body.append(b);boom();setTimeout(()=>b.remove(),2800)}
+function getStats(){try{return JSON.parse(localStorage.getItem('m-stats'))||{}}catch(e){return {}}}
+function putStats(st){try{localStorage.setItem('m-stats',JSON.stringify(st))}catch(e){}if(window.schedulePush)schedulePush();if(window.renderAccount)renderAccount()}
+function recStat(kind,ok){const st=getStats();st.answered=(st.answered||0)+1;if(ok)st.correct=(st.correct||0)+1;putStats(st)}
+function recQuiz(id){const st=getStats();st.quizzes=st.quizzes||[];if(!st.quizzes.includes(id)){st.quizzes.push(id);putStats(st)}}
+function recSub(subj,key){const st=getStats();st.subs=st.subs||[];if(!st.subs.includes(key)){st.subs.push(key);putStats(st)}}
+function renderAccount(){const box=document.getElementById('acct');if(!box)return;if(!window.__tok){box.innerHTML='<p class="why">Log in to see your progress.</p>';return}
+const st=getStats(),ans=st.answered||0,cor=st.correct||0,pct=ans?Math.round(cor/ans*100):0,qz=(st.quizzes||[]).length,subs=st.subs||[];
+const by={};subs.forEach(k=>{const s=k.split('|')[1]||'Other';by[s]=(by[s]||0)+1});
+const rows=Object.keys(by).sort().map(s=>`<div class="rank"><span>${esc(s)}</span><span>${by[s]} subtopic${by[s]===1?'':'s'} done</span></div>`).join('')||'<p class="why">No subtopics completed yet. Open a subject and tick one off.</p>';
+box.innerHTML=`<div class="acct-grid"><div class="acct-card"><small>Signed in as</small><b>${esc(window.__email||'')}</b></div><div class="acct-card"><small>Questions answered</small><b>${ans}</b></div><div class="acct-card"><small>Correct answers</small><b>${cor} (${pct}%)</b></div><div class="acct-card"><small>Quizzes passed</small><b>${qz}</b></div><div class="acct-card"><small>Subtopics completed</small><b>${subs.length}</b></div><div class="acct-card"><small>Rank</small><b>${LV[rankIdx(earned())]}</b></div></div><h3 style="margin:1.5rem 0 .5rem">By subject</h3><div class="ladder">${rows}</div>`}
 function earned(){const v=localStorage.getItem('m-earned');return v===null?gc():(+v||0)}
 function earn(n){const d=+localStorage.getItem('m-double')||0;if(d>0){n*=2;try{localStorage.setItem('m-double',d-1)}catch(e){}}try{localStorage.setItem('m-earned',earned()+n)}catch(e){}setC(gc()+n)}
 const SHOP=[
@@ -517,22 +534,24 @@ c.onpointermove=e=>{if(sx==null)return;c._x=ox+e.clientX-sx;c._y=oy+e.clientY-sy
 window.needLogin=()=>{document.body.classList.add('needlogin')};
 document.addEventListener('DOMContentLoaded',()=>{const c=document.getElementById('auc');if(c)c.onclick=()=>document.body.classList.remove('needlogin')});
 const SB_URL='https://rwwwmygckhsjcvlolqqh.supabase.co',SB_KEY='sb_publishable_-d1EvwluGheMWeis9a8yow_o5kqk40E';
-(()=>{const m=document.getElementById('aum'),E=document.getElementById('aue'),P=document.getElementById('aup'),G=document.getElementById('aug'),S2=document.getElementById('aus'),R=document.getElementById('aur'),RC=document.getElementById('arc');let mode='in',rec=false;
+(()=>{const m=document.getElementById('aum'),E=document.getElementById('aue'),P=document.getElementById('aup'),G=document.getElementById('aug'),S2=document.getElementById('aus'),R=document.getElementById('aur'),RC=document.getElementById('arc'),PC=document.getElementById('apc');let mode='in',rec=false;
 if(SB_URL.startsWith('YOUR_')||!window.supabase){m.textContent='Sign-in isn’t set up yet. Add your Supabase details at the top of the sign-in script.';G.disabled=true;return}
 const sb=supabase.createClient(SB_URL,SB_KEY);
+let pushT;window.schedulePush=()=>{clearTimeout(pushT);pushT=setTimeout(async()=>{const u=window.__uid;if(!u)return;const st=JSON.parse(localStorage.getItem('m-stats')||'{}');await sb.from('progress').upsert({user_id:u,data:st,updated_at:new Date().toISOString()})},1500)};
+async function pullStats(uid){try{const {data}=await sb.from('progress').select('data').eq('user_id',uid).maybeSingle();const a=getStats(),b=(data&&data.data)||{};const m={answered:Math.max(a.answered||0,b.answered||0),correct:Math.max(a.correct||0,b.correct||0),quizzes:[...new Set([...(a.quizzes||[]),...(b.quizzes||[])])],subs:[...new Set([...(a.subs||[]),...(b.subs||[])])]};localStorage.setItem('m-stats',JSON.stringify(m));window.__uid=uid;window.schedulePush();if(window.renderAccount)renderAccount()}catch(e){}}
 const say=(t,bad)=>{m.textContent=t;m.style.color=bad?'var(--pen)':''};
-function setMode(x){mode=x;P.style.display=x==='reset'?'none':'';RC.style.display=x==='up'?'':'none';E.style.display=x==='new'?'none':'';P.autocomplete=x==='in'?'current-password':'new-password';
+function setMode(x){mode=x;P.style.display=x==='reset'?'none':'';RC.style.display=x==='up'?'':'none';PC.style.display=x==='up'?'':'none';E.style.display=x==='new'?'none':'';P.autocomplete=x==='in'?'current-password':'new-password';
 G.textContent={in:'Log in',up:'Create account',reset:'Send reset link',new:'Save new password'}[x];S2.style.display=x==='new'?'none':'';S2.textContent=x==='in'?'New here? Create an account':'I already have an account';R.style.display=x==='in'?'':'none';
 say({in:'Log in to start revising.',up:'Create your free account.',reset:'We’ll email you a link to reset your password.',new:'Choose a new password.'}[x])}
 S2.onclick=()=>setMode(mode==='in'?'up':'in');R.onclick=()=>setMode('reset');
 G.onclick=async()=>{const e=E.value.trim(),p=P.value;G.disabled=true;try{
 if(mode==='in'){const {error}=await sb.auth.signInWithPassword({email:e,password:p});if(error)say('That email or password isn’t right.',1)}
-else if(mode==='up'){if(RC.value.trim()!=='Cowlife123'){say('That referral code isn’t valid.',1);return}if(p.length<8){say('Use at least 8 characters.',1);return}const {data,error}=await sb.auth.signUp({email:e,password:p,options:{data:{referral:RC.value.trim()}}});if(error)say(error.message,1);else if(!data.session){setMode('in');say('Almost there! Check your email and click the link to confirm, then log in.')}}
+else if(mode==='up'){if(RC.value.trim()!=='Cowlife123'){say('That referral code isn’t valid.',1);return}if(p.length<8){say('Use at least 8 characters.',1);return}if(PC.value!==p){say('The two passwords don’t match.',1);return}const {data,error}=await sb.auth.signUp({email:e,password:p,options:{data:{referral:RC.value.trim()}}});if(error)say(error.message,1);else if(!data.session){setMode('in');say('Almost there! Check your email and click the link to confirm, then log in.')}}
 else if(mode==='reset'){const {error}=await sb.auth.resetPasswordForEmail(e,{redirectTo:location.origin});say(error?error.message:'Check your email for the reset link.',!!error)}
 else{if(p.length<8){say('Use at least 8 characters.',1);return}const {error}=await sb.auth.updateUser({password:p});if(error)say(error.message,1);else{rec=false;const {data}=await sb.auth.getSession();apply(data.session)}}
 }catch(x){say('Something went wrong. Try again.',1)}finally{G.disabled=false}};
 P.onkeydown=E.onkeydown=e=>{if(e.key==='Enter')G.click()};
-const apply=s=>{window.__tok=s?s.access_token:'';document.body.classList.toggle('authed',!!s);if(s){P.value='';document.body.classList.remove('needlogin')}};
+const apply=s=>{window.__tok=s?s.access_token:'';window.__email=s?s.user.email:'';if(!s)window.__uid=null;if(s)pullStats(s.user.id);if(window.renderAccount)renderAccount();document.body.classList.toggle('authed',!!s);if(s){P.value='';document.body.classList.remove('needlogin')}};
 sb.auth.onAuthStateChange((ev,s)=>{if(ev==='PASSWORD_RECOVERY'){rec=true;document.body.classList.remove('authed');setMode('new');return}if(!rec)apply(s)});
 sb.auth.getSession().then(({data})=>{if(!rec)apply(data.session)});
 document.getElementById('lo').onclick=()=>sb.auth.signOut();setMode('in')})();
