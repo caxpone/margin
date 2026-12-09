@@ -146,9 +146,8 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:30;opa
 .ovx:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
 body.lock{overflow:hidden}.fab,.chat{z-index:27}
 .ub2{accent-color:var(--pen);width:1.2rem;height:1.2rem;align-self:center;margin:0}
-.au{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:1.5rem;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px);background-size:100% 2rem;overflow:auto}
-body.authed .au{display:none}
-body:not(.authed) .wrap,body:not(.authed) .fab,body:not(.authed) .chat,body:not(.authed) .ov{display:none}
+.au{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:1.5rem;background:rgba(18,26,44,.6);backdrop-filter:blur(6px);background-image:linear-gradient(var(--grid) 1px,transparent 1px);background-size:100% 2rem;overflow:auto}
+body:not(.needlogin) .au{display:none}
 .aubox{width:min(26rem,100%);background:var(--card);border:2px solid var(--ink);border-radius:1.25rem;padding:2rem;box-shadow:8px 8px 0 var(--ink);display:grid;gap:.8rem;animation:drop .9s cubic-bezier(.2,.9,.3,1.15) both}
 .aubox h2{margin:0;font-size:2.4rem;letter-spacing:-.03em}.aubox p{margin:0}
 .aubox input{font:inherit;padding:.8rem 1rem;border:2px solid var(--ink);border-radius:.6rem;background:var(--bg);color:var(--ink)}
@@ -162,11 +161,11 @@ footer{padding:3rem 0 3rem 3.5rem;color:var(--soft);font-size:.95rem}
 </style>
 </head>
 <body class="authed">
-<div class="au" id="au"><div class="aubox"><h2>Margin</h2><p class="why" id="aum">Log in to start revising.</p>
+<div class="au" id="au"><div class="aubox"><button id="auc" aria-label="Close" style="all:unset;cursor:pointer;position:absolute;right:1rem;top:.75rem;font-size:1.2rem">✕</button><h2>Margin</h2><p class="why" id="aum">Log in to start revising.</p>
 <input id="aue" type="email" placeholder="Email" autocomplete="email" aria-label="Email"><input id="aup" type="password" placeholder="Password (8+ characters)" autocomplete="current-password" aria-label="Password">
 <button class="btn" id="aug">Log in</button><button class="sb" id="aus">New here? Create an account</button><button class="sb" id="aur">Forgot password?</button></div></div>
 <div class="wrap">
-<nav><span>Margin<span id="coins" class="coin" aria-live="polite">🪙 0</span><span id="lvl" class="coin alt"></span><span id="stk" class="coin alt"></span></span><div><a href="#exams">Exams</a><a href="#subjects">Subjects</a><a href="#rewards">Rewards</a><a href="#method">Method</a><a href="#focus">Focus</a></div></nav>
+<nav><span>Margin<span id="coins" class="coin" aria-live="polite">🪙 0</span><span id="lvl" class="coin alt"></span><span id="stk" class="coin alt"></span></span><div><a href="#" onclick="needLogin();return false">Log in</a><a href="#exams">Exams</a><a href="#subjects">Subjects</a><a href="#rewards">Rewards</a><a href="#method">Method</a><a href="#focus">Focus</a></div></nav>
 <header class="hero">
 <div class="fls" aria-hidden="true">
 <div class="fl" data-d="1.2" data-r="6" style="top:12%;right:4%"><div class="card" style="animation-delay:.9s"><small>AP score</small><b>5</b><small>Calculus BC</small></div></div>
@@ -290,7 +289,7 @@ function errMsg(e){const b=errBase(e);return e&&e.detail?b+' ['+e.detail+']':b}
 function errBase(e){return({rate_limited:'Too many requests just now. Wait a minute, then try again.',login_required:'Please log in again.',nokey:'This needs an Anthropic API key. Tap Try again to enter one.'})[e&&e.code]||'That didn’t come through properly.'}
 const caret=()=>el('span','caret');
 async function streamAI(prompt,onText,kind){const r=await aiFetch({kind:kind||'notes',stream:true,messages:[{role:'user',content:prompt}]});
-if(!r.ok){const e=new Error('http');e.code=r.status==429?'rate_limited':r.status==401?'login_required':'bad';let tx='';try{tx=(await r.text()).slice(0,160)}catch(_){}e.detail=r.status+' '+tx;throw e}
+if(!r.ok){const e=new Error('http');e.code=r.status==429?'rate_limited':r.status==401?'login_required':'bad';if(r.status==401)needLogin();let tx='';try{tx=(await r.text()).slice(0,160)}catch(_){}e.detail=r.status+' '+tx;throw e}
 const rd=r.body.getReader(),dec=new TextDecoder();let buf='',txt='';
 for(;;){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});const lines=buf.split('\n');buf=lines.pop();
 for(const ln of lines){if(!ln.startsWith('data:'))continue;let j=null;try{j=JSON.parse(ln.slice(5))}catch(_){continue}
@@ -377,7 +376,7 @@ CAT.ushs={'Maths':['Algebra 1','Geometry','Algebra 2','Precalculus'],'Sciences':
 CAT.alevel={'Maths & Computing':['Mathematics','Further Mathematics','Statistics','Computer Science'],'Sciences':['Biology','Chemistry','Physics','Environmental Science','Geology','Psychology'],'Humanities & Social Sciences':['History','Geography','Politics','Sociology','Law','Philosophy','Religious Studies','Classical Civilisation'],'Business & Economics':['Business','Economics','Accounting'],'English & Languages':['English Literature','English Language','English Language and Literature','French','Spanish','German','Arabic','Latin'],'Creative & Practical':['Art and Design','Music','Drama and Theatre','Film Studies','Media Studies','Design and Technology','Physical Education']};
 function subj(k){tk=k;cs='';board=ldBoard(k);drawBoards();ch.replaceChildren();ch.className='groups';let first=null;
 for(const [g,list] of Object.entries(CAT[k])){const grp=el('div','grp'),row=el('div','chips');grp.append(el('p','gh',g));
-list.forEach(s=>{const b=el('button',null,s);b.setAttribute('aria-pressed','false');b.onclick=()=>{ch.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));openOv();show(s)};row.append(b);first=first||b});grp.append(row);ch.append(grp)}
+list.forEach(s=>{const b=el('button',null,s);b.setAttribute('aria-pressed','false');b.onclick=()=>{ch.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(!window.__tok){needLogin();return}openOv();show(s)};row.append(b);first=first||b});grp.append(row);ch.append(grp)}
 }
 async function show(s){cs=s;const ck='m-c-'+lt()+s;let c=null;try{c=JSON.parse(localStorage.getItem(ck))}catch(e){}
 if(!c){const known=S[tk][s]&&S[tk][s].u,live=el('div','sheet');cur.replaceChildren(el('p','why',`Building the full ${s} curriculum…`),live);
@@ -434,7 +433,7 @@ document.getElementById('rs').onclick=()=>{clearInterval(id);id=null;left=1500;g
 const SYS=('You are '+(localStorage.getItem('m-tutor')||'Bradley')+', a friendly, encouraging study tutor for students taking AP exams and GCSEs. Explain clearly in short steps with simple examples, and check understanding with a quick question when useful. If a student asks for homework or coursework answers, guide them to work it out rather than just giving the answer. Keep replies under 150 words unless asked for more. Write plain text with no markdown symbols.');
 const chat=document.getElementById('chat'),fab=document.getElementById('fab'),msgs=document.getElementById('msgs'),cq=document.getElementById('cq');let hist=[];
 function addM(t,w){const m=el('div','m '+w,t);msgs.append(m);msgs.scrollTop=msgs.scrollHeight;return m}
-function tog(o){chat.classList.toggle('open',o);fab.setAttribute('aria-expanded',o);if(o){if(!msgs.children.length)addM('Hi! I’m '+(localStorage.getItem('m-tutor')||'Bradley')+'. Ask me to explain a topic, check your working, or test you on anything from your AP or GCSE courses.','a');cq.focus()}}
+function tog(o){if(o&&!window.__tok){needLogin();return}chat.classList.toggle('open',o);fab.setAttribute('aria-expanded',o);if(o){if(!msgs.children.length)addM('Hi! I’m '+(localStorage.getItem('m-tutor')||'Bradley')+'. Ask me to explain a topic, check your working, or test you on anything from your AP or GCSE courses.','a');cq.focus()}}
 function setTut(n){n=n==='Radley'?'Radley':'Bradley';try{localStorage.setItem('m-tutor',n)}catch(e){}document.getElementById('tn').textContent=n;document.getElementById('th').textContent=n;document.getElementById('tname').value=n;chat.setAttribute('aria-label',n+', study tutor')}
 setTut(localStorage.getItem('m-tutor')||'Bradley');
 document.getElementById('tsave').onclick=()=>{setTut(document.getElementById('tname').value);if(typeof toast==='function')toast('Your tutor is now '+localStorage.getItem('m-tutor'))};
@@ -515,6 +514,8 @@ c.onpointermove=e=>{if(sx==null)return;c._x=ox+e.clientX-sx;c._y=oy+e.clientY-sy
 </script>
 <script>
 // 1) Paste your two Supabase values here (the anon key is meant to be public).
+window.needLogin=()=>{document.body.classList.add('needlogin')};
+document.addEventListener('DOMContentLoaded',()=>{const c=document.getElementById('auc');if(c)c.onclick=()=>document.body.classList.remove('needlogin')});
 const SB_URL='https://rwwwmygckhsjcvlolqqh.supabase.co',SB_KEY='sb_publishable_-d1EvwluGheMWeis9a8yow_o5kqk40E';
 (()=>{const m=document.getElementById('aum'),E=document.getElementById('aue'),P=document.getElementById('aup'),G=document.getElementById('aug'),S2=document.getElementById('aus'),R=document.getElementById('aur');let mode='in',rec=false;
 if(SB_URL.startsWith('YOUR_')||!window.supabase){m.textContent='Sign-in isn’t set up yet. Add your Supabase details at the top of the sign-in script.';G.disabled=true;return}
@@ -531,7 +532,7 @@ else if(mode==='reset'){const {error}=await sb.auth.resetPasswordForEmail(e,{red
 else{if(p.length<8){say('Use at least 8 characters.',1);return}const {error}=await sb.auth.updateUser({password:p});if(error)say(error.message,1);else{rec=false;const {data}=await sb.auth.getSession();apply(data.session)}}
 }catch(x){say('Something went wrong. Try again.',1)}finally{G.disabled=false}};
 P.onkeydown=E.onkeydown=e=>{if(e.key==='Enter')G.click()};
-const apply=s=>{window.__tok=s?s.access_token:'';document.body.classList.toggle('authed',!!s);if(s){P.value=''}};
+const apply=s=>{window.__tok=s?s.access_token:'';document.body.classList.toggle('authed',!!s);if(s){P.value='';document.body.classList.remove('needlogin')}};
 sb.auth.onAuthStateChange((ev,s)=>{if(ev==='PASSWORD_RECOVERY'){rec=true;document.body.classList.remove('authed');setMode('new');return}if(!rec)apply(s)});
 sb.auth.getSession().then(({data})=>{if(!rec)apply(data.session)});
 document.getElementById('lo').onclick=()=>sb.auth.signOut();setMode('in')})();
