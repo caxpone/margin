@@ -400,7 +400,7 @@ u.subs.forEach((t,si)=>{const id=ui+'-'+si,r=el('div','sub'),cb=el('input');cb.t
 const tf=(q)=>{const j=done.indexOf(id);if(cb.checked&&j<0){done.push(id);recSub(s,lt()+'|'+s+'|'+id);if(!q)praise('Well done! You finished '+t)}else if(!cb.checked&&j>=0)done.splice(j,1);r.classList.toggle('done',cb.checked);sv(key,done);upd()};cb.onchange=()=>tf();cb._tick=()=>{if(!cb.checked){cb.checked=true;tf(true)}};
 const v=el('a','sb','▶ Top video');v.href=ytTop(course+' '+t);v.target='_blank';v.rel='noopener';
 const nb=el('button','sb','Notes'),qb=el('button','sb hot','Quiz');nb.onclick=()=>openL(r,id,t,false);qb.onclick=()=>openL(r,id,t,true);
-r.append(cb,el('span','sn',t),v,nb,qb);d.append(r)});left.append(d)});
+const pq=el('button','sb','Past paper');pq.onclick=()=>{let L=document.getElementById('lesson');if(!L){L=el('div');L.id='lesson'}r.after(L);L.replaceChildren();practice(course,t,L)};r.append(cb,el('span','sn',t),v,nb,qb,pq);d.append(r)});left.append(d)});
 right.append(el('h3',null,'Resources'));[...res,all[tk]].forEach(x=>{const a=el('a',null,x[0]);a.href=x[2];a.target='_blank';a.rel='noopener';a.append(el('small',null,x[1]));right.append(a)});
 cur.append(left,right);upd()}
 function openL(r,id,t,qz){if(qz&&quizBusy){toast('Your quiz is already being written. Please wait.');return}if(qz)quizBusy=true;let L=document.getElementById('lesson');if(!L){L=el('div');L.id='lesson'}r.after(L);
@@ -509,14 +509,14 @@ if(!qs.length){const pp=el('div');pp.style.cssText='white-space:pre-wrap;margin:
 qs.forEach(q=>{const w=el('div');w.style.cssText='margin:1rem 0';const qt=el('div');qt.style.cssText='white-space:pre-wrap;line-height:1.6;margin-bottom:.4rem';qt.textContent=q.trim();const ta=el('textarea');ta.rows=4;ta.placeholder='Type your answer here';ta.style.cssText='width:100%;box-sizing:border-box;padding:.6rem;border-radius:.5rem;font:inherit;background:var(--card);color:inherit;border:1px solid var(--line,#ccc)';ans.push(ta);w.append(qt,ta);box.append(w)});
 const rv=el('button','btn','Show mark scheme');const ms=el('div');ms.style.cssText='white-space:pre-wrap;display:none;margin:.75rem 0;line-height:1.6;background:var(--card);padding:1rem;border-radius:.6rem';ms.textContent=scheme||'No mark scheme came back. Try again.';rv.onclick=()=>{clearInterval(iv);ms.style.display='block';rv.remove()};box.append(rv,ms);
 const mk=el('button','btn','Mark my answers');const mo=el('div');mo.style.cssText='white-space:pre-wrap;margin:.75rem 0;line-height:1.6;background:var(--card);padding:1rem;border-radius:.6rem';mo.style.display='none';
-const np=el('button','btn ghost','New paper');np.style.marginLeft='.5rem';np.onclick=()=>{clearInterval(iv);box.remove();practice(course,u,L)};
+const np=el('button','btn ghost','New paper');np.style.marginLeft='.5rem';np.style.display='none';np.onclick=()=>{clearInterval(iv);box.remove();practice(course,u,L)};
 mk.onclick=()=>{const typed=ans.map((t,i)=>'Q'+(i+1)+' answer: '+(t.value.trim()||'(no answer)')).join('\n');if(!ans.some(t=>t.value.trim())){mo.style.display='block';mo.textContent='Type at least one answer first.';return}
 mk.disabled=true;mk.textContent='Marking…';clearInterval(iv);mo.style.display='block';mo.textContent='Marking your paper…';
 streamAI(`You are an examiner for ${course}, unit "${u}". Mark the student's answers using the paper and mark scheme below. For each question give the marks awarded out of the total in brackets, then one or two sentences of feedback on what they got right and what to add. Be fair to short answers. Finish with a line exactly in this form: TOTAL: score/total\n\nPAPER:\n${paper}\n\nMARK SCHEME:\n${scheme}\n\nSTUDENT ANSWERS:\n${typed}`,()=>{},'notes').then(res=>{
 mo.textContent=res;const m=res.match(/TOTAL:\s*(\d+)\s*\/\s*(\d+)/i);
 if(m&&+m[2]>0){const c=Math.max(1,Math.round(+m[1]/+m[2]*10));earn(c);praise('Paper marked: you scored '+m[1]+'/'+m[2]+' and earned '+c+' coins')}
 else{earn(2);praise('Paper marked: you earned 2 coins')}
-mk.textContent='Marked';np.style.display='inline-block';
+mk.textContent='Marked';mk.disabled=true;np.style.display='inline-block';
 }).catch(e=>{mo.textContent=errMsg(e);mk.disabled=false;mk.textContent='Mark my answers'})};
 box.append(mk,np,mo);
 if(all[tk]){const a=el('a',null,'Official past papers: '+all[tk][0]);a.href=all[tk][2];a.target='_blank';a.rel='noopener';box.append(el('p','why','For real exam questions, use the official past papers:'),a)}
@@ -575,8 +575,8 @@ G.textContent={in:'Log in',up:'Create account',reset:'Send reset link',new:'Save
 say({in:'Log in to start revising.',up:'Create your free account.',reset:'We’ll email you a link to reset your password.',new:'Choose a new password.'}[x])}
 S2.onclick=()=>setMode(mode==='in'?'up':'in');R.onclick=()=>setMode('reset');
 G.onclick=async()=>{const e=E.value.trim(),p=P.value;G.disabled=true;try{
-if(mode==='in'){const {error}=await sb.auth.signInWithPassword({email:e,password:p});if(error)say('That email or password isn’t right.',1)}
-else if(mode==='up'){if(RC.value.trim()!=='Cowlife123'){say('That referral code isn’t valid.',1);return}if(p.length<8){say('Use at least 8 characters.',1);return}if(PC.value!==p){say('The two passwords don’t match.',1);return}const {data,error}=await sb.auth.signUp({email:e,password:p,options:{data:{referral:RC.value.trim()}}});if(error)say(error.message,1);else if(!data.session){setMode('in');say('Almost there! Check your email and click the link to confirm, then log in.')}}
+if(mode==='in'){const {error}=await sb.auth.signInWithPassword({email:e,password:p});if(error)say('That email or password isn’t right.',1);else toast('Log in successful. Welcome back!')}
+else if(mode==='up'){if(RC.value.trim()!=='Cowlife123'){say('That referral code isn’t valid.',1);return}if(p.length<8){say('Use at least 8 characters.',1);return}if(PC.value!==p){say('The two passwords don’t match.',1);return}const {data,error}=await sb.auth.signUp({email:e,password:p,options:{data:{referral:RC.value.trim()}}});if(error)say(error.message,1);else if(!data.session){setMode('in');say('Almost there! Check your email and click the link to confirm, then log in.')}else toast('Account created. Welcome to Margin!')}
 else if(mode==='reset'){const {error}=await sb.auth.resetPasswordForEmail(e,{redirectTo:location.origin});say(error?error.message:'Check your email for the reset link.',!!error)}
 else{if(p.length<8){say('Use at least 8 characters.',1);return}const {error}=await sb.auth.updateUser({password:p});if(error)say(error.message,1);else{rec=false;const {data}=await sb.auth.getSession();apply(data.session)}}
 }catch(x){say('Something went wrong. Try again.',1)}finally{G.disabled=false}};
