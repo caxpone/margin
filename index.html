@@ -166,7 +166,7 @@ footer{padding:3rem 0 3rem 3.5rem;color:var(--soft);font-size:.95rem}
 <input id="aue" type="email" placeholder="Email" autocomplete="email" aria-label="Email"><input id="aup" type="password" placeholder="Password (8+ characters)" autocomplete="current-password" aria-label="Password">
 <button class="btn" id="aug">Log in</button><button class="sb" id="aus">New here? Create an account</button><button class="sb" id="aur">Forgot password?</button></div></div>
 <div class="wrap">
-<nav><span>Margin<span id="coins" class="coin" aria-live="polite">🪙 0</span><span id="lvl" class="coin alt"></span><span id="stk" class="coin alt"></span></span><div><a href="#exams">Exams</a><a href="#subjects">Subjects</a><a href="#method">Method</a><a href="#focus">Focus</a></div></nav>
+<nav><span>Margin<span id="coins" class="coin" aria-live="polite">🪙 0</span><span id="lvl" class="coin alt"></span><span id="stk" class="coin alt"></span></span><div><a href="#exams">Exams</a><a href="#subjects">Subjects</a><a href="#rewards">Rewards</a><a href="#method">Method</a><a href="#focus">Focus</a></div></nav>
 <header class="hero">
 <div class="fls" aria-hidden="true">
 <div class="fl" data-d="1.2" data-r="6" style="top:12%;right:4%"><div class="card" style="animation-delay:.9s"><small>AP score</small><b>5</b><small>Calculus BC</small></div></div>
@@ -185,7 +185,7 @@ footer{padding:3rem 0 3rem 3.5rem;color:var(--soft);font-size:.95rem}
 <div class="switch" role="group" aria-label="Exam system">
 <span class="pill"></span>
 <button aria-pressed="true" data-t="ap">AP</button>
-<button aria-pressed="false" data-t="gcse">GCSE</button><button aria-pressed="false" data-t="igcse">IGCSE</button><button aria-pressed="false" data-t="alevel">A Level</button>
+<button aria-pressed="false" data-t="gcse">GCSE</button><button aria-pressed="false" data-t="igcse">IGCSE</button><button aria-pressed="false" data-t="alevel">A Level</button><button aria-pressed="false" data-t="ushs">US High School</button>
 </div>
 <div class="track" id="track"></div>
 </section>
@@ -198,6 +198,24 @@ footer{padding:3rem 0 3rem 3.5rem;color:var(--soft);font-size:.95rem}
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="Curriculum"><div class="ovp"><button class="ovx" id="ovx" aria-label="Close curriculum">✕</button><div class="cur" id="cur"></div></div></div>
 </section>
 
+<section id="rewards">
+<style>
+.rank{display:flex;justify-content:space-between;gap:1rem;padding:.6rem .9rem;border-radius:.6rem;background:var(--card);box-shadow:inset 0 0 0 1px var(--grid)}
+.rank.now{box-shadow:inset 0 0 0 2px var(--ink);font-weight:700}
+.rank.locked{opacity:.55}
+.ladder,.shop{display:grid;gap:.6rem;max-width:36rem}
+.item{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.8rem .9rem;border-radius:.6rem;background:var(--card)}
+.item small{display:block;color:var(--soft)}
+.item button{all:unset;cursor:pointer;background:var(--ink);color:var(--bg);font-weight:700;padding:.5rem .9rem;border-radius:.5rem;white-space:nowrap}
+.item button[disabled]{opacity:.4;cursor:default}
+</style>
+<h2>Your rewards</h2>
+<p style="margin:0;color:var(--soft)">Earn coins by passing quizzes and finishing focus sessions, then spend them in the shop. Your rank depends on coins earned in total, so spending never lowers it.</p>
+<p id="bal" class="ui" style="font-size:1.3rem;font-weight:700;margin:1.25rem 0 .75rem"></p>
+<div class="ladder" id="ladder"></div>
+<h3 style="margin:2rem 0 .75rem">Shop</h3>
+<div class="shop" id="shop"></div>
+</section>
 <section id="method">
 <h2>A revision cycle that works</h2>
 <ol class="steps">
@@ -296,17 +314,18 @@ return out.filter(q=>q.options.length===4&&q.answer>=0)}
 function parseCur(txt){const c=[];for(let ln of txt.replace(/\*\*/g,'').split('\n')){ln=ln.trim();if(ln.startsWith('## '))c.push({name:ln.slice(3).trim(),subs:[]});else if(c.length&&/^[-*•]\s/.test(ln))c[c.length-1].subs.push(ln.replace(/^[-*•]\s*/,''))}return c}
 function renderSheet(sh,d,course,live){sh.replaceChildren(el('p','qn',course+' revision notes'));d.sections.forEach(x=>{sh.append(el('h4',null,x.h));const ul=el('ul','know');x.points.forEach(p=>ul.append(el('li',null,p)));sh.append(ul)});
 if(d.terms.length){sh.append(el('h4',null,'Key terms'));const dl=el('dl','terms');d.terms.forEach(x=>dl.append(el('dt',null,x.t),el('dd',null,x.d)));sh.append(dl)}if(live)sh.append(caret())}
-async function lesson(t,s,i,u){
+async function lesson(t,s,i,u,qo){
 const L=document.getElementById('lesson');L.replaceChildren();L.className='lesson';
 const course=tname(t)+s;L.append(el('h3',null,u));const body=el('div');
+const img=el('p','why');const ia=el('a',null,'🖼 Find diagrams for this topic');ia.href='https://commons.wikimedia.org/w/index.php?search='+encodeURIComponent(u+' '+s+' diagram')+'&title=Special:MediaSearch&type=image';ia.target='_blank';ia.rel='noopener';img.append(ia);L.append(img);
 const v=el('div','vids');v.append(el('span','qn','Best videos:'));
 const mv=el('a','sb hot','▶ Most viewed');mv.href=ytTop(course+' '+u);mv.target='_blank';mv.rel='noopener';v.append(mv);
 chans().forEach(n=>{const a=el('a','sb','▶ '+n);a.href=yt(course+' '+u+' '+n);a.target='_blank';a.rel='noopener';v.append(a)});
 L.append(body,v);L.scrollIntoView({behavior:'smooth',block:'nearest'});
 const key='m-n3-'+t+s+i;let d=null;try{d=JSON.parse(localStorage.getItem(key))}catch(e){}
 const sh=el('div','sheet');
-if(d&&Array.isArray(d.sections)){renderSheet(sh,d,course);body.append(sh)}
-else{const note=el('p','why','Writing your notes…');body.append(note,sh);
+if(d&&Array.isArray(d.sections)){renderSheet(sh,d,course);if(!qo)body.append(sh)}
+else{const note=el('p','why','Writing your notes…');if(!qo)body.append(note,sh);
 try{const txt=await streamAI(`You write detailed revision notes for ${course}, unit "${u}", for a student aiming for the top grade. Use exactly this plain-text format and nothing else:\n## Heading\n- a full explanatory sentence\n(6 to 7 headings that together cover everything the exam can ask on this unit, each with 4 to 5 bullets that explain the idea, include a precise example, formula or date where relevant, and warn about common mistakes), then:\n## Exam tips\n- a specific tip\n(3 bullets), then finally:\n## Key terms\nTerm: precise definition\n(8 to 10 lines). Accurate, exam-level, plain English, no other symbols.`,tx=>{note.remove();renderSheet(sh,parseNotes(tx),course,true)});
 d=parseNotes(txt);if(!d.sections.length){const e=new Error('parse');e.detail='no sections. Reply started: '+txt.slice(0,140).replace(/\n/g,' ');throw e}renderSheet(sh,d,course);try{localStorage.setItem(key,JSON.stringify(d))}catch(e){}}
 catch(e){body.replaceChildren(el('p',null,errMsg(e)));const r=el('button','btn','Try again');r.onclick=()=>lesson(t,s,i,u);body.append(r);return}}
@@ -316,7 +335,7 @@ if(!q){const st=el('div','why','Writing your 15-question quiz… 0 of 15 ready')
 try{const txt=await streamAI(`Write a 15-question multiple-choice quiz for ${course}, unit "${u}". Use exactly this plain-text format and nothing else, with a blank line between questions:\nQ1: question text\nA) option\nB) option\nC) option\nD) option\nAnswer: the correct letter\nWhy: an explanation under 20 words\nMix recall, application and exam-style questions, cover every part of the notes below, and put the correct answer in varied positions.\n\nNOTES:\n${d.sections.map(x=>x.h+': '+x.points.join(' ')).join('\n').slice(0,5500)}`,tx=>{st.textContent='Writing your 15-question quiz… '+parseQuiz(tx).length+' of 15 ready'});
 q={quiz:parseQuiz(txt)};if(q.quiz.length<5){const e=new Error('parse');e.detail='got '+q.quiz.length+' questions. Reply started: '+txt.slice(0,140).replace(/\n/g,' ');throw e}try{localStorage.setItem(qk,JSON.stringify(q))}catch(e){}st.remove()}
 catch(e){st.replaceChildren(el('p',null,errMsg(e)));const r=el('button','btn','Try again');r.onclick=()=>{st.remove();L.append(qb);qb.click()};st.append(r);return}}
-quiz(q.quiz,L,t+s+i)};L.append(pb,qb)}
+quiz(q.quiz,L,t+s+i)};L.append(...(qo?[qb]:[pb,qb]))}
 async function gen(box,prompt,ok,retry){const sample=await sp;if(!sample){box.textContent='Notes and quizzes only load when this page is opened inside Claude (claude.ai or the Claude app). The video link still works.';return null}
 try{const x=await sample.json(prompt,{modelTier:'quick'});if(x&&ok(x))return x;throw {code:'bad'}}catch(e){const m={not_granted:'Claude needs your permission to write notes. Allow it when the page asks, or turn it on in this artifact’s Permissions menu.',rate_limited:'Too many requests just now. Wait a minute, then try again.',nokey:'Notes need an Anthropic API key. Tap Try again to enter one.',badkey:'That API key didn\u2019t work. Tap Try again to enter a new one.'};box.replaceChildren(el('p',null,m[e&&e.code]||'The notes didn’t come through properly.'));const r=el('button','btn','Try again');r.onclick=retry;box.append(r);return null}}
 const dp=window.claude&&window.claude.use?window.claude.use('downloads'):Promise.resolve({save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.append(a);a.click();a.remove()}});
@@ -333,7 +352,7 @@ box.append(el('p','qn',`Question ${n+1} of ${Q.length}`),el('h4',null,q.q));
 q.options.forEach((o,j)=>{const b=el('button','opt',o);b.onclick=()=>{const os=box.querySelectorAll('.opt');os.forEach(x=>x.disabled=true);const ok=j==q.answer;if(ok){sc++;cmb++}else cmb=0;b.animate(ok?[{transform:'scale(1)'},{transform:'scale(1.05)'},{transform:'scale(1)'}]:[{transform:'translateX(0)'},{transform:'translateX(-10px)'},{transform:'translateX(10px)'},{transform:'translateX(0)'}],{duration:380});b.classList.add(ok?'right':'wrong');os[q.answer].classList.add('right');box.append(el('p','why',q.why));if(cmb>1)box.append(el('p','win','🔥 '+cmb+' in a row!'));const nx=el('button','btn',n+1<Q.length?'Next question':'See score');nx.onclick=()=>{n++;step()};box.append(nx);nx.focus()};box.append(b)})};
 const end=()=>{const p=Math.round(sc/Q.length*100);box.append(el('h4',null,`You scored ${p}%`));
 if(p>=70){document.dispatchEvent(new CustomEvent('passed',{detail:id}));let w=[];try{w=JSON.parse(localStorage.getItem('m-won'))||[]}catch(e){}
-if(!w.includes(id)){w.push(id);try{localStorage.setItem('m-won',JSON.stringify(w))}catch(e){}setC(gc()+1);box.append(el('p','win','🪙 +1 coin earned!'));const c=document.getElementById('coins');c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');boom()}
+if(!w.includes(id)){w.push(id);try{localStorage.setItem('m-won',JSON.stringify(w))}catch(e){}earn(1);box.append(el('p','win','🪙 +1 coin earned!'));const c=document.getElementById('coins');c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');boom()}
 else box.append(el('p','why','You’ve already earned this unit’s coin.'))}
 else box.append(el('p','why','Score 70% or more to earn a coin. Review the notes and try again.'));
 const r=el('button','btn ghost','Retake quiz');r.onclick=()=>{n=0;sc=0;step()};box.append(r)};step()}
@@ -343,18 +362,19 @@ const ov=document.getElementById('ov');function openOv(){ov.classList.add('open'
 function closeOv(){ov.classList.remove('open');document.body.classList.remove('lock')}
 document.getElementById('ovx').onclick=closeOv;ov.onclick=e=>{if(e.target===ov)closeOv()};addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('open'))closeOv()});
 const BOARDS=['AQA','Pearson Edexcel','OCR','WJEC Eduqas','WJEC (Wales)','CCEA (N. Ireland)'];const BO={gcse:BOARDS,igcse:['Cambridge (CAIE)','Pearson Edexcel','OxfordAQA'],alevel:['AQA','Pearson Edexcel','OCR','WJEC Eduqas','CCEA (N. Ireland)','Cambridge (CAIE)']};
-const TL={ap:'AP',gcse:'GCSE',igcse:'IGCSE',alevel:'A Level'};let board='AQA';
+const TL={ap:'AP',gcse:'GCSE',igcse:'IGCSE',alevel:'A Level',ushs:'US High School'};let board='AQA';
 const bk=()=>tk=='gcse'?'m-board':'m-board-'+tk;
 function ldBoard(k){let v=null;try{v=localStorage.getItem(k=='gcse'?'m-board':'m-board-'+k)}catch(e){}return v&&(BO[k]||[]).includes(v)?v:(BO[k]||['AQA'])[0]}
-function tname(t){if(t=='ap')return'AP ';for(const [k,v] of [['igcse','IGCSE'],['alevel','A Level'],['gcse','GCSE']])if(t.startsWith(k))return v+' '+(t.slice(k.length)||'AQA')+' ';return''}
+function tname(t){if(t=='ap')return'AP ';if(t=='ushs')return'US High School ';for(const [k,v] of [['igcse','IGCSE'],['alevel','A Level'],['gcse','GCSE']])if(t.startsWith(k))return v+' '+(t.slice(k.length)||'AQA')+' ';return''}
 function lbl(){return tk=='ap'?'AP ':TL[tk]+' '+board+' '}
-all.igcse=['Save My Exams','Notes and past papers by subject and board','https://www.savemyexams.com'];all.alevel=['Physics & Maths Tutor','Past papers and notes for A Level','https://www.physicsandmathstutor.com'];S.igcse={};S.alevel={};
+all.igcse=['Save My Exams','Notes and past papers by subject and board','https://www.savemyexams.com'];all.alevel=['Physics & Maths Tutor','Past papers and notes for A Level','https://www.physicsandmathstutor.com'];S.igcse={};S.alevel={};S.ushs={};all.ushs=['Khan Academy','Free video lessons for US high school subjects','https://www.khanacademy.org'];BO.ushs=['Common Core'];
 
 const lt=()=>tk=='ap'||(tk=='gcse'&&board==='AQA')?tk:tk+board;
 function drawBoards(){const B=document.getElementById('boards');B.hidden=tk==='ap';B.replaceChildren(el('span','gh','Exam board'));(BO[tk]||[]).forEach(n=>{const b=el('button',null,n);b.setAttribute('aria-pressed',n===board);b.onclick=()=>{if(n===board)return;board=n;try{localStorage.setItem(bk(),n)}catch(e){}drawBoards();if(cs)show(cs)};B.append(b)})}
 const CAT={ap:{'Math & Computer Science':['Calculus AB','Calculus BC','Precalculus','Statistics','Computer Science A','Computer Science Principles'],'Sciences':['Biology','Chemistry','Environmental Science','Physics 1','Physics 2','Physics C: Mechanics','Physics C: Electricity and Magnetism'],'History & Social Sciences':['US History','World History: Modern','European History','African American Studies','US Government and Politics','Comparative Government and Politics','Human Geography','Macroeconomics','Microeconomics','Psychology'],'English':['English Language and Composition','English Literature and Composition'],'Arts':['Art History','Music Theory','2-D Art and Design','3-D Art and Design','Drawing'],'World Languages':['Chinese Language and Culture','French Language and Culture','German Language and Culture','Italian Language and Culture','Japanese Language and Culture','Latin','Spanish Language and Culture','Spanish Literature and Culture'],'Capstone':['Seminar','Research']},
 gcse:{'Core':['Maths','English Language','English Literature','Combined Science'],'Sciences':['Biology','Chemistry','Physics','Computer Science','Statistics','Astronomy','Geology'],'Humanities':['History','Geography','Religious Studies','Psychology','Sociology','Ancient History','Classical Civilisation','Citizenship Studies'],'Languages':['French','Spanish','German','Italian','Chinese (Mandarin)','Latin'],'Creative':['Art and Design','Design and Technology','Drama','Music','Dance','Film Studies','Media Studies'],'Practical & Business':['Business','Economics','Engineering','Food Preparation and Nutrition','Physical Education']}};
 CAT.igcse={'Core':['Mathematics','Additional Mathematics','English as a First Language','English as a Second Language','English Literature'],'Sciences':['Biology','Chemistry','Physics','Combined Science','Co-ordinated Sciences','Computer Science','Environmental Management'],'Humanities & Business':['History','Geography','Economics','Business Studies','Accounting','Sociology','Global Perspectives','Religious Studies'],'Languages':['Arabic','French','Spanish','German','Chinese (Mandarin)','Latin'],'Creative & Practical':['Art and Design','Music','Drama','Design and Technology','Food and Nutrition','Physical Education','Information and Communication Technology']};
+CAT.ushs={'Maths':['Algebra 1','Geometry','Algebra 2','Precalculus'],'Sciences':['Biology','Chemistry','Physics 1','Earth Science'],'English':['English 9','English 10','English 11','English 12'],'Social Studies':['US History','World History','US Government','Economics'],'Languages':['Spanish','French']};
 CAT.alevel={'Maths & Computing':['Mathematics','Further Mathematics','Statistics','Computer Science'],'Sciences':['Biology','Chemistry','Physics','Environmental Science','Geology','Psychology'],'Humanities & Social Sciences':['History','Geography','Politics','Sociology','Law','Philosophy','Religious Studies','Classical Civilisation'],'Business & Economics':['Business','Economics','Accounting'],'English & Languages':['English Literature','English Language','English Language and Literature','French','Spanish','German','Arabic','Latin'],'Creative & Practical':['Art and Design','Music','Drama and Theatre','Film Studies','Media Studies','Design and Technology','Physical Education']};
 function subj(k){tk=k;cs='';board=ldBoard(k);drawBoards();ch.replaceChildren();ch.className='groups';let first=null;
 for(const [g,list] of Object.entries(CAT[k])){const grp=el('div','grp'),row=el('div','chips');grp.append(el('p','gh',g));
@@ -379,7 +399,7 @@ r.append(cb,el('span','sn',t),v,nb,qb);d.append(r)});left.append(d)});
 right.append(el('h3',null,'Resources'));[...res,all[tk]].forEach(x=>{const a=el('a',null,x[0]);a.href=x[2];a.target='_blank';a.rel='noopener';a.append(el('small',null,x[1]));right.append(a)});
 cur.append(left,right);upd()}
 function openL(r,id,t,qz){let L=document.getElementById('lesson');if(!L){L=el('div');L.id='lesson'}r.after(L);
-lesson(lt(),cs,id,t).then(()=>{if(qz){const b=[...L.querySelectorAll('.btn')].find(x=>x.textContent==='Quiz me');b&&b.click()}})}
+lesson(lt(),cs,id,t,qz).then(()=>{if(qz){const b=[...L.querySelectorAll('.btn')].find(x=>x.textContent==='Quiz me');b&&b.click()}})}
 document.addEventListener('passed',e=>{const cb=document.querySelector(`input[data-id="${CSS.escape(e.detail)}"]`);cb&&cb._tick&&cb._tick()});
 </script>
 <script>
@@ -396,6 +416,7 @@ gcse:[
 const tr=document.getElementById('track'),bs=[...document.querySelectorAll('.switch button')],pill=document.querySelector('.pill');
 D.igcse=[{h:"How it’s graded",p:"Cambridge IGCSE is usually graded A* to G. Pearson Edexcel and OxfordAQA International GCSEs use 9 to 1. Check which scale your board uses.",s:['G','F','E','D','C','B','A','A*'],top:['A','A*']},{h:"When",p:"Exams run in May and June and in October and November, and some boards add a January series. Results come out in August, January and March."},{h:"What to practise",p:"Past papers with mark schemes from your board. Some subjects also have coursework or a practical paper, so check yours."},{h:"Popular subjects",p:"Maths, English, the Sciences, Business, Computer Science, Economics, Arabic and French."}];
 D.alevel=[{h:"How it’s graded",p:"A Levels are graded A* to E. University offers usually ask for grades like AAB or A*AA.",s:['E','D','C','B','A','A*'],top:['A','A*']},{h:"When",p:"Most A Levels are examined at the end of the two-year course, in May and June, with results in August."},{h:"What to practise",p:"Timed past papers and examiner reports. A Levels reward depth, so practise long essays and applying ideas to unfamiliar questions."},{h:"Popular subjects",p:"Maths, Further Maths, Biology, Chemistry, Physics, Economics, Psychology, History and English Literature."}];
+D.ushs=[{h:"How it’s graded",p:"Most US high school courses are graded A to F, and those grades make up your GPA. Each school sets its own grade cut-offs.",s:['F','D','C','B','A'],top:['A','B']},{h:"When",p:"Courses usually run for one school year, from September to June, with final exams near the end. Some states also give end-of-course exams, such as in Algebra 1."}];
 function render(k){subj(k);tr.innerHTML=D[k].map(c=>`<div><h3>${c.h}</h3><p>${c.p}</p>${c.s?`<div class="scale">${c.s.map(n=>`<span class="${c.top.includes(n)?'top':''}">${n}</span>`).join('')}</div>`:''}</div>`).join('')}
 function move(b){pill.style.width=b.offsetWidth+'px';pill.style.transform=`translateX(${b.offsetLeft-4}px)`}
 bs.forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-pressed')==='true')return;bs.forEach(x=>x.setAttribute('aria-pressed',x===b));move(b);tr.classList.add('out');setTimeout(()=>{render(b.dataset.t);tr.classList.remove('out')},250)});
@@ -405,7 +426,7 @@ arc.style.strokeDasharray=C;let left=1500,id=null;
 function draw(){tt.textContent=`${String(Math.floor(left/60)).padStart(2,'0')}:${String(left%60).padStart(2,'0')}`;arc.style.strokeDashoffset=C*(left/1500)}
 draw();
 go.onclick=()=>{if(id){clearInterval(id);id=null;go.textContent='Resume';return}
-go.textContent='Pause';id=setInterval(()=>{left--;draw();if(left<=0){clearInterval(id);id=null;go.textContent='Start';left=1500;document.getElementById('msg').textContent='Session done. +1 coin! Take a 5-minute break, then go again.';setC(gc()+1);boom();setTimeout(draw,1200)}},1000)};
+go.textContent='Pause';id=setInterval(()=>{left--;draw();if(left<=0){clearInterval(id);id=null;go.textContent='Start';left=1500;document.getElementById('msg').textContent='Session done. +1 coin! Take a 5-minute break, then go again.';earn(1);boom();setTimeout(draw,1200)}},1000)};
 document.getElementById('rs').onclick=()=>{clearInterval(id);id=null;left=1500;go.textContent='Start';draw()};
 </script>
 <button class="fab" id="fab" aria-expanded="false">💬 Ask Bradley</button>
@@ -440,9 +461,41 @@ function boom(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
 const a=Math.random()*Math.PI*2,v=150+Math.random()*350;p.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${Math.cos(a)*v}px,${Math.sin(a)*v+400}px) rotate(${Math.random()*720}deg)`,opacity:0}],{duration:1400+Math.random()*800,easing:'cubic-bezier(.1,.8,.3,1)'}).onfinish=()=>p.remove()}}
 function toast(t){const x=el('div','toast',t);document.body.append(x);setTimeout(()=>x.remove(),2700)}
 const LV=['Fresher','Note-taker','Highlighter','Scholar','Ace','Legend'];let lastLv=null;
-window.onCoins=n=>{const l=Math.min(Math.floor(n/5),LV.length-1);document.getElementById('lvl').textContent=`Lv ${l+1} · ${LV[l]}`;if(lastLv!==null&&l>lastLv){toast(`Level up! You’re now a ${LV[l]} 🎉`);boom()}lastLv=l};onCoins(gc());
-(()=>{let s={d:'',n:0};try{s=JSON.parse(localStorage.getItem('m-stk'))||s}catch(e){}const t=new Date().toDateString(),y=new Date(Date.now()-864e5).toDateString();
-if(s.d!==t){s.n=s.d===y?s.n+1:1;s.d=t;try{localStorage.setItem('m-stk',JSON.stringify(s))}catch(e){}if(s.n>1)setTimeout(()=>toast(`🔥 ${s.n}-day streak! Keep it going`),2200)}
+const RANK_AT=[0,15,40,80,130,200];// earned coins needed for each rank
+function rankIdx(e){let i=0;while(i+1<RANK_AT.length&&e>=RANK_AT[i+1])i++;return i}
+function earned(){const v=localStorage.getItem('m-earned');return v===null?gc():(+v||0)}
+function earn(n){const d=+localStorage.getItem('m-double')||0;if(d>0){n*=2;try{localStorage.setItem('m-double',d-1)}catch(e){}}try{localStorage.setItem('m-earned',earned()+n)}catch(e){}setC(gc()+n)}
+const SHOP=[
+{id:'freeze',name:'Streak freeze',desc:'Keeps your streak going if you miss one day. Hold up to 2.',cost:5},
+{id:'double',name:'Double coins',desc:'Earn 2 coins instead of 1 for your next 3 rewards.',cost:10},
+{id:'mint',name:'Mint highlighter',desc:'Mint highlight colour on this device.',cost:8,theme:'#7FD8BE'},
+{id:'coral',name:'Coral highlighter',desc:'Coral highlight colour on this device.',cost:8,theme:'#FF9F8A'},
+{id:'sky',name:'Sky highlighter',desc:'Sky-blue highlight colour on this device.',cost:8,theme:'#8ECBFF'},
+{id:'badge',name:'Scholar badge',desc:'Shows a 🎓 next to your balance.',cost:25}];
+function owned(id){if(id==='freeze'||id==='double')return +localStorage.getItem('m-'+id)||0;if(id==='mint'&&localStorage.getItem('m-theme')===null&&localStorage.getItem('m-mint')==='1')return true;return localStorage.getItem('m-'+id)==='1'}
+function applyTheme(){let t=localStorage.getItem('m-theme');if(!t&&localStorage.getItem('m-mint')==='1')t='mint';const c=SHOP.find(x=>x.id===t&&x.theme);if(c)document.documentElement.style.setProperty('--hl',c.theme);else document.documentElement.style.removeProperty('--hl')}
+function shopInfo(it,have){
+if(it.id==='freeze'){const full=have>=2;return [full,full?'Max 2 held':'Buy · 🪙 '+it.cost,` You hold ${have}.`]}
+if(it.id==='double')return [false,'Buy · 🪙 '+it.cost,have?` ${have} boosted reward${have===1?'':'s'} left.`:''];
+if(it.theme){const active=localStorage.getItem('m-theme')===it.id;if(!have)return [false,'Buy · 🪙 '+it.cost,''];return [active,active?'Active':'Use','']}
+return [!!have,have?'Owned':'Buy · 🪙 '+it.cost,'']}
+function buy(id){const it=SHOP.find(x=>x.id===id);if(!it)return;const have=owned(id);
+if(it.id==='freeze'&&have>=2)return toast('You already hold the maximum of 2.');
+if(it.theme&&have){try{localStorage.setItem('m-theme',it.id)}catch(e){}applyTheme();toast(it.name+' is now active');return renderRewards()}
+if(it.id==='badge'&&have)return toast('You already own this.');
+if(gc()<it.cost)return toast('Not enough coins yet. Pass a quiz to earn more.');
+setC(gc()-it.cost);
+try{if(it.id==='freeze'||it.id==='double')localStorage.setItem('m-'+it.id,have+(it.id==='double'?3:1));else localStorage.setItem('m-'+it.id,'1');if(it.theme)localStorage.setItem('m-theme',it.id)}catch(e){}
+applyTheme();toast('Bought '+it.name+' 🎉');renderRewards()}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-buy]');if(b)buy(b.dataset.buy)});
+function renderRewards(){const bal=document.getElementById('bal');if(!bal)return;const e=earned(),g=gc(),top=rankIdx(e),left=top<LV.length-1?RANK_AT[top+1]-e:0;
+bal.textContent=`🪙 ${g} to spend · ${e} earned in total${localStorage.getItem('m-badge')==='1'?' · 🎓 Scholar':''}`;
+document.getElementById('ladder').innerHTML=LV.map((n,i)=>`<div class="rank${i===top?' now':''}${i>top?' locked':''}"><span>${i+1}. ${n}</span><span>${i===LV.length-1?'Top rank':'From '+RANK_AT[i]+' coins earned'}</span></div>`).join('')+(top<LV.length-1?`<p class="why" style="margin:.4rem 0 0">${left} more earned coin${left===1?'':'s'} to reach ${LV[top+1]}.</p>`:'');
+document.getElementById('shop').innerHTML=SHOP.map(it=>{const have=owned(it.id);const [full,label,note]=shopInfo(it,have);return `<div class="item"><div><b>${it.name}</b><small>${it.desc}${note}</small></div><button data-buy="${it.id}"${full?' disabled':''}>${label}</button></div>`}).join('')}
+applyTheme();
+window.onCoins=n=>{const l=rankIdx(earned());document.getElementById('lvl').textContent=`Lv ${l+1} · ${LV[l]}`;if(lastLv!==null&&l>lastLv){toast(`Level up! You’re now a ${LV[l]} 🎉`);boom()}lastLv=l;renderRewards()};onCoins(gc());
+(()=>{let s={d:'',n:0};try{s=JSON.parse(localStorage.getItem('m-stk'))||s}catch(e){}const t=new Date().toDateString(),y=new Date(Date.now()-864e5).toDateString(),dby=new Date(Date.now()-2*864e5).toDateString();
+if(s.d!==t){let f=+localStorage.getItem('m-freeze')||0;const saved=s.d===dby&&f>0;if(saved){f--;try{localStorage.setItem('m-freeze',f)}catch(e){}}s.n=(s.d===y||saved)?s.n+1:1;s.d=t;if(saved)setTimeout(()=>toast('❄️ Streak freeze used. Your streak is safe'),2400);try{localStorage.setItem('m-stk',JSON.stringify(s))}catch(e){}if(s.n>1)setTimeout(()=>toast(`🔥 ${s.n}-day streak! Keep it going`),2200)}
 document.getElementById('stk').textContent=`🔥 ${s.n}`})();
 document.querySelectorAll('.qc button').forEach(b=>b.onclick=()=>{cq.value={'Explain it simply':'Explain the topic I’m studying simply, like I’m new to it.','Quiz me':'Ask me one exam-style question on what I’m studying, then wait for my answer.','Memory trick':'Give me a fun memory trick for a key fact in what I’m studying.','Fun fact':'Tell me a surprising fun fact related to what I’m studying.'}[b.textContent];send()});
 document.querySelectorAll('.fl').forEach(c=>{let sx,sy,ox,oy;c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);sx=e.clientX;sy=e.clientY;ox=c._x||0;oy=c._y||0;c.style.zIndex=5};
