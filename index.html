@@ -312,30 +312,29 @@ else if(m=ln.match(/^(?:Why|Explanation)\s*:\s*(.*)$/i))c.why=m[1];
 else if(m=ln.match(/^\(?([A-D])\s*[).:]\s*(.*)$/))c.options.push(m[2])}
 return out.filter(q=>q.options.length===4&&q.answer>=0)}
 function parseCur(txt){const c=[];for(let ln of txt.replace(/\*\*/g,'').split('\n')){ln=ln.trim();if(ln.startsWith('## '))c.push({name:ln.slice(3).trim(),subs:[]});else if(c.length&&/^[-*•]\s/.test(ln))c[c.length-1].subs.push(ln.replace(/^[-*•]\s*/,''))}return c}
-function renderSheet(sh,d,course,live){sh.replaceChildren(el('p','qn',course+' revision notes'));d.sections.forEach(x=>{sh.append(el('h4',null,x.h));const ul=el('ul','know');x.points.forEach(p=>ul.append(el('li',null,p)));sh.append(ul)});
+function renderSheet(sh,d,course,live){sh.replaceChildren(el('p','qn',course+' revision notes'));const fig=svgFig(d.svg);if(fig)sh.append(fig);d.sections.forEach(x=>{sh.append(el('h4',null,x.h));const ul=el('ul','know');x.points.forEach(p=>ul.append(el('li',null,p)));sh.append(ul)});
 if(d.terms.length){sh.append(el('h4',null,'Key terms'));const dl=el('dl','terms');d.terms.forEach(x=>dl.append(el('dt',null,x.t),el('dd',null,x.d)));sh.append(dl)}if(live)sh.append(caret())}
 async function lesson(t,s,i,u,qo){
 const L=document.getElementById('lesson');L.replaceChildren();L.className='lesson';
 const course=tname(t)+s;L.append(el('h3',null,u));const body=el('div');
-const img=el('p','why');const ia=el('a',null,'🖼 Find diagrams for this topic');ia.href='https://commons.wikimedia.org/w/index.php?search='+encodeURIComponent(u+' '+s+' diagram')+'&title=Special:MediaSearch&type=image';ia.target='_blank';ia.rel='noopener';img.append(ia);L.append(img);
 const v=el('div','vids');v.append(el('span','qn','Best videos:'));
 const mv=el('a','sb hot','▶ Most viewed');mv.href=ytTop(course+' '+u);mv.target='_blank';mv.rel='noopener';v.append(mv);
 chans().forEach(n=>{const a=el('a','sb','▶ '+n);a.href=yt(course+' '+u+' '+n);a.target='_blank';a.rel='noopener';v.append(a)});
 L.append(body,v);L.scrollIntoView({behavior:'smooth',block:'nearest'});
-const key='m-n3-'+t+s+i;let d=null;try{d=JSON.parse(localStorage.getItem(key))}catch(e){}
+const key='m-n4-'+t+s+i;let d=null;try{d=JSON.parse(localStorage.getItem(key))}catch(e){}
 const sh=el('div','sheet');
 if(d&&Array.isArray(d.sections)){renderSheet(sh,d,course);if(!qo)body.append(sh)}
 else{const note=el('p','why','Writing your notes…');if(!qo)body.append(note,sh);
-try{const txt=await streamAI(`You write detailed revision notes for ${course}, unit "${u}", for a student aiming for the top grade. Use exactly this plain-text format and nothing else:\n## Heading\n- a full explanatory sentence\n(6 to 7 headings that together cover everything the exam can ask on this unit, each with 4 to 5 bullets that explain the idea, include a precise example, formula or date where relevant, and warn about common mistakes), then:\n## Exam tips\n- a specific tip\n(3 bullets), then finally:\n## Key terms\nTerm: precise definition\n(8 to 10 lines). Accurate, exam-level, plain English, no other symbols.`,tx=>{note.remove();renderSheet(sh,parseNotes(tx),course,true)});
-d=parseNotes(txt);if(!d.sections.length){const e=new Error('parse');e.detail='no sections. Reply started: '+txt.slice(0,140).replace(/\n/g,' ');throw e}renderSheet(sh,d,course);try{localStorage.setItem(key,JSON.stringify(d))}catch(e){}}
+try{const txt=await streamAI(`You write detailed revision notes for ${course}, unit "${u}", for a student aiming for the top grade. Use exactly this plain-text format and nothing else:\n## Heading\n- a full explanatory sentence\n(6 to 7 headings that together cover everything the exam can ask on this unit, each with 4 to 5 bullets that explain the idea, include a precise example, formula or date where relevant, and warn about common mistakes), then:\n## Exam tips\n- a specific tip\n(3 bullets), then finally:\n## Key terms\nTerm: precise definition\n(8 to 10 lines). Accurate, exam-level, plain English, no other symbols. If one simple diagram would help a student understand this unit (for example a process, cycle, structure or labelled system), add it as one inline SVG inside a \`\`\`svg code block: use a viewBox, no scripts, no images, at most 15 shapes, short English labels. If no diagram would help, skip it.`,tx=>{note.remove();renderSheet(sh,parseNotes(stripSvg(tx)),course,true)});
+const svg=extractSvg(txt);d=parseNotes(stripSvg(txt));d.svg=svg;if(!d.sections.length){const e=new Error('parse');e.detail='no sections. Reply started: '+txt.slice(0,140).replace(/\n/g,' ');throw e}renderSheet(sh,d,course);try{localStorage.setItem(key,JSON.stringify(d))}catch(e){}}
 catch(e){body.replaceChildren(el('p',null,errMsg(e)));const r=el('button','btn','Try again');r.onclick=()=>lesson(t,s,i,u);body.append(r);return}}
 const pb=el('button','btn','Download notes as PDF');pb.onclick=()=>pdf(course,u,d,pb);
 const qb=el('button','btn ghost','Quiz me');qb.onclick=async()=>{qb.remove();const qk='m-q2-'+t+s+i;let q=null;try{q=JSON.parse(localStorage.getItem(qk))}catch(e){}
 if(!q){const st=el('div','why','Writing your 15-question quiz… 0 of 15 ready');L.append(st);
 try{const txt=await streamAI(`Write a 15-question multiple-choice quiz for ${course}, unit "${u}". Use exactly this plain-text format and nothing else, with a blank line between questions:\nQ1: question text\nA) option\nB) option\nC) option\nD) option\nAnswer: the correct letter\nWhy: an explanation under 20 words\nMix recall, application and exam-style questions, cover every part of the notes below, and put the correct answer in varied positions.\n\nNOTES:\n${d.sections.map(x=>x.h+': '+x.points.join(' ')).join('\n').slice(0,5500)}`,tx=>{st.textContent='Writing your 15-question quiz… '+parseQuiz(tx).length+' of 15 ready'});
 q={quiz:parseQuiz(txt)};if(q.quiz.length<5){const e=new Error('parse');e.detail='got '+q.quiz.length+' questions. Reply started: '+txt.slice(0,140).replace(/\n/g,' ');throw e}try{localStorage.setItem(qk,JSON.stringify(q))}catch(e){}st.remove()}
-catch(e){st.replaceChildren(el('p',null,errMsg(e)));const r=el('button','btn','Try again');r.onclick=()=>{st.remove();L.append(qb);qb.click()};st.append(r);return}}
-quiz(q.quiz,L,t+s+i)};L.append(...(qo?[qb]:[pb,qb]))}
+catch(e){quizBusy=false;st.replaceChildren(el('p',null,errMsg(e)));const r=el('button','btn','Try again');r.onclick=()=>{st.remove();L.append(qb);qb.click()};st.append(r);return}}
+quizBusy=false;quiz(q.quiz,L,t+s+i)};L.append(...(qo?[qb]:[pb,qb]))}
 async function gen(box,prompt,ok,retry){const sample=await sp;if(!sample){box.textContent='Notes and quizzes only load when this page is opened inside Claude (claude.ai or the Claude app). The video link still works.';return null}
 try{const x=await sample.json(prompt,{modelTier:'quick'});if(x&&ok(x))return x;throw {code:'bad'}}catch(e){const m={not_granted:'Claude needs your permission to write notes. Allow it when the page asks, or turn it on in this artifact’s Permissions menu.',rate_limited:'Too many requests just now. Wait a minute, then try again.',nokey:'Notes need an Anthropic API key. Tap Try again to enter one.',badkey:'That API key didn\u2019t work. Tap Try again to enter a new one.'};box.replaceChildren(el('p',null,m[e&&e.code]||'The notes didn’t come through properly.'));const r=el('button','btn','Try again');r.onclick=retry;box.append(r);return null}}
 const dp=window.claude&&window.claude.use?window.claude.use('downloads'):Promise.resolve({save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.append(a);a.click();a.remove()}});
@@ -398,8 +397,8 @@ const nb=el('button','sb','Notes'),qb=el('button','sb hot','Quiz');nb.onclick=()
 r.append(cb,el('span','sn',t),v,nb,qb);d.append(r)});left.append(d)});
 right.append(el('h3',null,'Resources'));[...res,all[tk]].forEach(x=>{const a=el('a',null,x[0]);a.href=x[2];a.target='_blank';a.rel='noopener';a.append(el('small',null,x[1]));right.append(a)});
 cur.append(left,right);upd()}
-function openL(r,id,t,qz){let L=document.getElementById('lesson');if(!L){L=el('div');L.id='lesson'}r.after(L);
-lesson(lt(),cs,id,t,qz).then(()=>{if(qz){const b=[...L.querySelectorAll('.btn')].find(x=>x.textContent==='Quiz me');b&&b.click()}})}
+function openL(r,id,t,qz){if(qz&&quizBusy){toast('Your quiz is already being written. Please wait.');return}if(qz)quizBusy=true;let L=document.getElementById('lesson');if(!L){L=el('div');L.id='lesson'}r.after(L);
+lesson(lt(),cs,id,t,qz).then(()=>{const b=qz&&[...L.querySelectorAll('.btn')].find(x=>x.textContent==='Quiz me');if(b)b.click();else quizBusy=false}).catch(()=>{quizBusy=false})}
 document.addEventListener('passed',e=>{const cb=document.querySelector(`input[data-id="${CSS.escape(e.detail)}"]`);cb&&cb._tick&&cb._tick()});
 </script>
 <script>
@@ -463,6 +462,14 @@ function toast(t){const x=el('div','toast',t);document.body.append(x);setTimeout
 const LV=['Fresher','Note-taker','Highlighter','Scholar','Ace','Legend'];let lastLv=null;
 const RANK_AT=[0,15,40,80,130,200];// earned coins needed for each rank
 function rankIdx(e){let i=0;while(i+1<RANK_AT.length&&e>=RANK_AT[i+1])i++;return i}
+let quizBusy=false;
+function extractSvg(t){const m=t.match(/```svg\s*([\s\S]*?)```/);return m?m[1].trim():null}
+function stripSvg(t){return t.replace(/```svg[\s\S]*?(```|$)/,'')}
+function svgFig(svg){if(!svg)return null;const doc=new DOMParser().parseFromString(svg,'image/svg+xml');const root=doc.documentElement;if(!root||root.localName!=='svg'||doc.getElementsByTagName('parsererror').length)return null;
+root.querySelectorAll('script,foreignObject,image,iframe,object,embed,use,a').forEach(n=>n.remove());
+root.querySelectorAll('*').forEach(n=>[...n.attributes].forEach(a=>{if(/^on/i.test(a.name)||/javascript:/i.test(a.value))n.removeAttribute(a.name)}));
+root.setAttribute('width','100%');root.removeAttribute('height');root.style.maxWidth='520px';root.style.display='block';root.style.margin='0 auto';
+const f=el('figure');f.style.cssText='margin:1rem 0;background:var(--card);border-radius:.6rem;padding:1rem';f.append(document.importNode(root,true),el('figcaption','why','Diagram'));return f}
 function earned(){const v=localStorage.getItem('m-earned');return v===null?gc():(+v||0)}
 function earn(n){const d=+localStorage.getItem('m-double')||0;if(d>0){n*=2;try{localStorage.setItem('m-double',d-1)}catch(e){}}try{localStorage.setItem('m-earned',earned()+n)}catch(e){}setC(gc()+n)}
 const SHOP=[
