@@ -282,6 +282,13 @@ if(ln.startsWith('## ')){const h=ln.slice(3).trim();if(/^key terms/i.test(h)){te
 else if(terms){const m=ln.replace(/^[-*]\s*/,'').match(/^([^:]+):\s*(.*)$/);if(m)d.terms.push({t:m[1],d:m[2]})}
 else if(cur&&/^[-*•]\s/.test(ln))cur.points.push(ln.replace(/^[-*•]\s*/,''))}
 return d}
+function parseQuiz(txt){const out=[];let c=null,m;for(let ln of txt.replace(/\*\*/g,'').split('\n')){ln=ln.trim();if(!ln)continue;
+if(m=ln.match(/^Q\d*[:.)]\s*(.*)$/i)){c={q:m[1],options:[],answer:-1,why:''};out.push(c)}
+else if(!c)continue;
+else if(m=ln.match(/^Answer:\s*\(?([A-D])/i))c.answer='ABCD'.indexOf(m[1].toUpperCase());
+else if(m=ln.match(/^Why:\s*(.*)$/i))c.why=m[1];
+else if(m=ln.match(/^\(?([A-D])[).:]\s*(.*)$/))c.options.push(m[2])}
+return out.filter(q=>q.options.length===4&&q.answer>=0)}
 function parseCur(txt){const c=[];for(let ln of txt.replace(/\*\*/g,'').split('\n')){ln=ln.trim();if(ln.startsWith('## '))c.push({name:ln.slice(3).trim(),subs:[]});else if(c.length&&/^[-*•]\s/.test(ln))c[c.length-1].subs.push(ln.replace(/^[-*•]\s*/,''))}return c}
 function renderSheet(sh,d,course,live){sh.replaceChildren(el('p','qn',course+' revision notes'));d.sections.forEach(x=>{sh.append(el('h4',null,x.h));const ul=el('ul','know');x.points.forEach(p=>ul.append(el('li',null,p)));sh.append(ul)});
 if(d.terms.length){sh.append(el('h4',null,'Key terms'));const dl=el('dl','terms');d.terms.forEach(x=>dl.append(el('dt',null,x.t),el('dd',null,x.d)));sh.append(dl)}if(live)sh.append(caret())}
@@ -301,7 +308,10 @@ d=parseNotes(txt);if(!d.sections.length)throw 0;renderSheet(sh,d,course);try{loc
 catch(e){body.replaceChildren(el('p',null,errMsg(e)));const r=el('button','btn','Try again');r.onclick=()=>lesson(t,s,i,u);body.append(r);return}}
 const pb=el('button','btn','Download notes as PDF');pb.onclick=()=>pdf(course,u,d,pb);
 const qb=el('button','btn ghost','Quiz me');qb.onclick=async()=>{qb.remove();const qk='m-q2-'+t+s+i;let q=null;try{q=JSON.parse(localStorage.getItem(qk))}catch(e){}
-if(!q){const st=el('div','why','Writing your 15-question quiz… about 30 seconds.');L.append(st);q=await gen(st,`Write a 15-question multiple-choice quiz for ${course}, unit "${u}", based on these notes: ${JSON.stringify(d.sections)}. Return JSON only: {"quiz":[15 objects {"q":string,"options":[4 strings],"answer":index 0-3,"why":an explanation under 20 words}]}. Cover every part of the notes, mixing recall, application and exam-style questions.`,x=>Array.isArray(x.quiz)&&x.quiz.length,()=>{st.remove();L.append(qb);qb.click()});if(!q)return;st.remove();try{localStorage.setItem(qk,JSON.stringify(q))}catch(e){}}
+if(!q){const st=el('div','why','Writing your 15-question quiz… 0 of 15 ready');L.append(st);
+try{const txt=await streamAI(`Write a 15-question multiple-choice quiz for ${course}, unit "${u}", based on these notes: ${JSON.stringify(d.sections)}. Use exactly this plain-text format and nothing else, with a blank line between questions:\nQ1: question text\nA) option\nB) option\nC) option\nD) option\nAnswer: the correct letter\nWhy: an explanation under 20 words\nCover every part of the notes, mixing recall, application and exam-style questions, and put the correct answer in varied positions.`,tx=>{st.textContent='Writing your 15-question quiz… '+parseQuiz(tx).length+' of 15 ready'});
+q={quiz:parseQuiz(txt)};if(q.quiz.length<5)throw 0;try{localStorage.setItem(qk,JSON.stringify(q))}catch(e){}st.remove()}
+catch(e){st.replaceChildren(el('p',null,errMsg(e)));const r=el('button','btn','Try again');r.onclick=()=>{st.remove();L.append(qb);qb.click()};st.append(r);return}}
 quiz(q.quiz,L,t+s+i)};L.append(pb,qb)}
 async function gen(box,prompt,ok,retry){const sample=await sp;if(!sample){box.textContent='Notes and quizzes only load when this page is opened inside Claude (claude.ai or the Claude app). The video link still works.';return null}
 try{const x=await sample.json(prompt,{modelTier:'quick'});if(x&&ok(x))return x;throw {code:'bad'}}catch(e){const m={not_granted:'Claude needs your permission to write notes. Allow it when the page asks, or turn it on in this artifact’s Permissions menu.',rate_limited:'Too many requests just now. Wait a minute, then try again.',nokey:'Notes need an Anthropic API key. Tap Try again to enter one.',badkey:'That API key didn\u2019t work. Tap Try again to enter a new one.'};box.replaceChildren(el('p',null,m[e&&e.code]||'The notes didn’t come through properly.'));const r=el('button','btn','Try again');r.onclick=retry;box.append(r);return null}}
