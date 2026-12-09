@@ -3,7 +3,7 @@
 const hits = new Map();
 const SB = process.env.SUPABASE_URL, SBK = process.env.SUPABASE_ANON_KEY;
 const GEMINI_KEY = process.env.GEMINI_API_KEY;
-const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 const GUARD = 'You are the study helper on Margin, a revision website for AP, GCSE, IGCSE and A Level students. Only help with school study topics and politely decline anything unrelated.';
 
 // Checks the visitor is logged in, using the token the website sends
