@@ -83,7 +83,7 @@ ol.steps strong{font-family:"Bricolage Grotesque",sans-serif;display:block;font-
 .qn,.why{color:var(--soft);margin:.4rem 0}.win{font-weight:700}
 .coin{display:inline-block;margin-left:.75rem;background:var(--hl);color:#1B2A4A;border-radius:999px;padding:.1rem .7rem;font-size:.9rem}
 .coin.pop{animation:pop .6s cubic-bezier(.3,1.6,.5,1)}@keyframes pop{50%{transform:scale(1.4) rotate(-8deg)}}
-.sheet{background:var(--bg);border-radius:.6rem;padding:.75rem 1.25rem;max-height:30rem;overflow:auto;margin-bottom:.5rem}
+.sheet{background:var(--bg);border-radius:.6rem;padding:.75rem 1.25rem;max-height:36rem;overflow:auto;margin-bottom:.5rem}
 .terms dt{font-weight:600}.terms dd{margin:0 0 .5rem;color:var(--soft)}
 .fab{all:unset;position:fixed;right:1.25rem;bottom:calc(1.25rem + env(safe-area-inset-bottom,0px));z-index:20;cursor:pointer;background:var(--ink);color:var(--bg);font:700 1rem "Bricolage Grotesque",sans-serif;padding:.85rem 1.3rem;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.2);transition:transform .2s}
 .fab:hover{transform:translateY(-2px)}.fab:focus-visible{outline:3px solid var(--pen);outline-offset:3px}
@@ -155,6 +155,7 @@ body:not(.authed) .wrap,body:not(.authed) .fab,body:not(.authed) .chat,body:not(
 .aubox input:focus-visible{outline:3px solid var(--pen);outline-offset:1px}
 .aubox .btn{text-align:center;margin:.2rem 0 0}.aubox .sb{justify-self:start}
 .caret{display:inline-block;width:.5rem;height:1em;background:var(--pen);margin-left:3px;vertical-align:-.15em;animation:bl 1s steps(2) infinite}@keyframes bl{50%{opacity:0}}
+.vids{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:.9rem 0 .5rem}.vids .qn{margin:0 .3rem 0 0}
 footer{padding:3rem 0 3rem 3.5rem;color:var(--soft);font-size:.95rem}
 @media (max-width:600px){.wrap::before{left:1.1rem}nav,header,section,footer{padding-left:1.4rem}nav a{display:none}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}}
@@ -259,6 +260,14 @@ if(r.status==429)throw{code:'rate_limited'};if(!r.ok)throw{code:'bad'};
 const t=(await r.json()).content.map(c=>c.text||'').join('');return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}};
 const sp=window.claude&&window.claude.use?window.claude.use('sample'):Promise.resolve(localSample);
 const aiFetch=p=>fetch('/api/generate',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+(window.__tok||'')},body:JSON.stringify(p)});
+const yt=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q);
+const ytTop=q=>yt(q)+'&sp=CAM%253D';
+function chans(){let g='';for(const [n,l] of Object.entries(CAT[tk]||{}))if(l.includes(cs))g=n;const k=cs+' '+g,ap=tk=='ap';
+if(/Math|Statistics|Calculus|Computing|Computer/.test(k))return ap?['Khan Academy','The Organic Chemistry Tutor','Professor Leonard']:['Corbettmaths','ExamSolutions','Khan Academy'];
+if(/English|Literature/.test(k))return['Mr Bruff','Crash Course'];
+if(/Science|Biology|Chemistry|Physics|Environmental|Geology|Astronomy/.test(k))return ap?['Bozeman Science','Khan Academy','Crash Course']:['Cognito','Free Science Lessons','Khan Academy'];
+if(/History|Humanities|Social|Business|Economics|Government|Geography|Psychology|Politics|Sociology/.test(k))return ap?['Heimler\'s History','Crash Course','Khan Academy']:['Crash Course','Khan Academy'];
+return['Khan Academy','Crash Course']}
 function errMsg(e){return({rate_limited:'Too many requests just now. Wait a minute, then try again.',login_required:'Please log in again.',nokey:'This needs an Anthropic API key. Tap Try again to enter one.'})[e&&e.code]||'That didn’t come through properly.'}
 const caret=()=>el('span','caret');
 async function streamAI(prompt,onText,kind){const r=await aiFetch({kind:kind||'notes',stream:true,messages:[{role:'user',content:prompt}]});
@@ -279,18 +288,20 @@ if(d.terms.length){sh.append(el('h4',null,'Key terms'));const dl=el('dl','terms'
 async function lesson(t,s,i,u){
 const L=document.getElementById('lesson');L.replaceChildren();L.className='lesson';
 const course=tname(t)+s;L.append(el('h3',null,u));const body=el('div');
-const v=el('a','vid','▶ Watch videos on '+u);v.href='https://www.youtube.com/results?search_query='+encodeURIComponent(course+' '+u);v.target='_blank';v.rel='noopener';
+const v=el('div','vids');v.append(el('span','qn','Best videos:'));
+const mv=el('a','sb hot','▶ Most viewed');mv.href=ytTop(course+' '+u);mv.target='_blank';mv.rel='noopener';v.append(mv);
+chans().forEach(n=>{const a=el('a','sb','▶ '+n);a.href=yt(course+' '+u+' '+n);a.target='_blank';a.rel='noopener';v.append(a)});
 L.append(body,v);L.scrollIntoView({behavior:'smooth',block:'nearest'});
-const key='m-n2-'+t+s+i;let d=null;try{d=JSON.parse(localStorage.getItem(key))}catch(e){}
+const key='m-n3-'+t+s+i;let d=null;try{d=JSON.parse(localStorage.getItem(key))}catch(e){}
 const sh=el('div','sheet');
 if(d&&Array.isArray(d.sections)){renderSheet(sh,d,course);body.append(sh)}
 else{const note=el('p','why','Writing your notes…');body.append(note,sh);
-try{const txt=await streamAI(`You write revision notes for ${course}, unit "${u}". Use exactly this plain-text format and nothing else:\n## Heading\n- a clear sentence a student must know for the exam\n(3 to 5 headings, each with 3 or 4 bullets), then finally:\n## Key terms\nTerm: one-sentence definition\n(4 to 6 lines). Accurate, exam-level, plain English, no other symbols.`,tx=>{note.remove();renderSheet(sh,parseNotes(tx),course,true)});
+try{const txt=await streamAI(`You write detailed revision notes for ${course}, unit "${u}", for a student aiming for the top grade. Use exactly this plain-text format and nothing else:\n## Heading\n- a full explanatory sentence\n(6 to 7 headings that together cover everything the exam can ask on this unit, each with 4 to 5 bullets that explain the idea, include a precise example, formula or date where relevant, and warn about common mistakes), then:\n## Exam tips\n- a specific tip\n(3 bullets), then finally:\n## Key terms\nTerm: precise definition\n(8 to 10 lines). Accurate, exam-level, plain English, no other symbols.`,tx=>{note.remove();renderSheet(sh,parseNotes(tx),course,true)});
 d=parseNotes(txt);if(!d.sections.length)throw 0;renderSheet(sh,d,course);try{localStorage.setItem(key,JSON.stringify(d))}catch(e){}}
 catch(e){body.replaceChildren(el('p',null,errMsg(e)));const r=el('button','btn','Try again');r.onclick=()=>lesson(t,s,i,u);body.append(r);return}}
 const pb=el('button','btn','Download notes as PDF');pb.onclick=()=>pdf(course,u,d,pb);
-const qb=el('button','btn ghost','Quiz me');qb.onclick=async()=>{qb.remove();const qk='m-q-'+t+s+i;let q=null;try{q=JSON.parse(localStorage.getItem(qk))}catch(e){}
-if(!q){const st=el('div','why','Writing your quiz…');L.append(st);q=await gen(st,`Write a 5-question multiple-choice quiz for ${course}, unit "${u}", based on these notes: ${JSON.stringify(d.sections)}. Return JSON only: {"quiz":[5 objects {"q":string,"options":[4 strings],"answer":index 0-3,"why":one short sentence explaining the answer}]}`,x=>Array.isArray(x.quiz)&&x.quiz.length,()=>{st.remove();L.append(qb);qb.click()});if(!q)return;st.remove();try{localStorage.setItem(qk,JSON.stringify(q))}catch(e){}}
+const qb=el('button','btn ghost','Quiz me');qb.onclick=async()=>{qb.remove();const qk='m-q2-'+t+s+i;let q=null;try{q=JSON.parse(localStorage.getItem(qk))}catch(e){}
+if(!q){const st=el('div','why','Writing your 15-question quiz… about 30 seconds.');L.append(st);q=await gen(st,`Write a 15-question multiple-choice quiz for ${course}, unit "${u}", based on these notes: ${JSON.stringify(d.sections)}. Return JSON only: {"quiz":[15 objects {"q":string,"options":[4 strings],"answer":index 0-3,"why":an explanation under 20 words}]}. Cover every part of the notes, mixing recall, application and exam-style questions.`,x=>Array.isArray(x.quiz)&&x.quiz.length,()=>{st.remove();L.append(qb);qb.click()});if(!q)return;st.remove();try{localStorage.setItem(qk,JSON.stringify(q))}catch(e){}}
 quiz(q.quiz,L,t+s+i)};L.append(pb,qb)}
 async function gen(box,prompt,ok,retry){const sample=await sp;if(!sample){box.textContent='Notes and quizzes only load when this page is opened inside Claude (claude.ai or the Claude app). The video link still works.';return null}
 try{const x=await sample.json(prompt,{modelTier:'quick'});if(x&&ok(x))return x;throw {code:'bad'}}catch(e){const m={not_granted:'Claude needs your permission to write notes. Allow it when the page asks, or turn it on in this artifact’s Permissions menu.',rate_limited:'Too many requests just now. Wait a minute, then try again.',nokey:'Notes need an Anthropic API key. Tap Try again to enter one.',badkey:'That API key didn\u2019t work. Tap Try again to enter a new one.'};box.replaceChildren(el('p',null,m[e&&e.code]||'The notes didn’t come through properly.'));const r=el('button','btn','Try again');r.onclick=retry;box.append(r);return null}}
@@ -348,7 +359,7 @@ const upd=()=>{pct.textContent=`${done.length}/${total} subtopics done`;bi.style
 c.forEach((u,ui)=>{const d=el('details','unit');d.open=true;d.style.animationDelay=Math.min(ui,10)*70+'ms';const sm=el('summary');const ub=el('input');ub.type='checkbox';ub.className='ub2';ub.setAttribute('aria-label','Mark all of '+u.name+' done');ub.onclick=e=>e.stopPropagation();ub.onchange=()=>{d.querySelectorAll('.sub input').forEach(x=>{if(x.checked!==ub.checked){x.checked=ub.checked;x.onchange()}});if(ub.checked)boom()};sm.append(ub,el('span','un','Unit '+(ui+1)),el('span','ut',u.name),el('span','uc'));d.append(sm);
 u.subs.forEach((t,si)=>{const id=ui+'-'+si,r=el('div','sub'),cb=el('input');cb.type='checkbox';cb.checked=done.includes(id);cb.dataset.id=lt()+s+id;cb.setAttribute('aria-label','Mark '+t+' done');r.classList.toggle('done',cb.checked);
 const tf=()=>{const j=done.indexOf(id);cb.checked?j<0&&done.push(id):j>=0&&done.splice(j,1);r.classList.toggle('done',cb.checked);sv(key,done);upd()};cb.onchange=tf;cb._tick=()=>{if(!cb.checked){cb.checked=true;tf()}};
-const v=el('a','sb','▶ Video');v.href='https://www.youtube.com/results?search_query='+encodeURIComponent(course+' '+t);v.target='_blank';v.rel='noopener';
+const v=el('a','sb','▶ Top video');v.href=ytTop(course+' '+t);v.target='_blank';v.rel='noopener';
 const nb=el('button','sb','Notes'),qb=el('button','sb hot','Quiz');nb.onclick=()=>openL(r,id,t,false);qb.onclick=()=>openL(r,id,t,true);
 r.append(cb,el('span','sn',t),v,nb,qb);d.append(r)});left.append(d)});
 right.append(el('h3',null,'Resources'));[...res,all[tk]].forEach(x=>{const a=el('a',null,x[0]);a.href=x[2];a.target='_blank';a.rel='noopener';a.append(el('small',null,x[1]));right.append(a)});
