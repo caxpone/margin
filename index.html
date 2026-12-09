@@ -504,8 +504,21 @@ streamAI(`Write an exam paper for ${course}, unit "${u}", in the style of the of
 const parts=txt.split(/MARK SCHEME/i),paper=parts[0].trim(),scheme=(parts[1]||'').trim();
 box.replaceChildren(el('h3',null,u+' practice paper'));
 const tm=el('p','qn','Time: 20:00');box.append(tm);let left=1200;const iv=setInterval(()=>{left--;tm.textContent='Time: '+String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');if(left<=0){clearInterval(iv);tm.textContent='Time is up. Check your answers against the mark scheme.'}},1000);
-const pp=el('div');pp.style.cssText='white-space:pre-wrap;margin:.75rem 0;line-height:1.6';pp.textContent=paper;box.append(pp);
+const qs=paper.split(/\n(?=Q\d)/).filter(s=>s.trim());const ans=[];
+if(!qs.length){const pp=el('div');pp.style.cssText='white-space:pre-wrap;margin:.75rem 0;line-height:1.6';pp.textContent=paper;box.append(pp)}
+qs.forEach(q=>{const w=el('div');w.style.cssText='margin:1rem 0';const qt=el('div');qt.style.cssText='white-space:pre-wrap;line-height:1.6;margin-bottom:.4rem';qt.textContent=q.trim();const ta=el('textarea');ta.rows=4;ta.placeholder='Type your answer here';ta.style.cssText='width:100%;box-sizing:border-box;padding:.6rem;border-radius:.5rem;font:inherit;background:var(--card);color:inherit;border:1px solid var(--line,#ccc)';ans.push(ta);w.append(qt,ta);box.append(w)});
 const rv=el('button','btn','Show mark scheme');const ms=el('div');ms.style.cssText='white-space:pre-wrap;display:none;margin:.75rem 0;line-height:1.6;background:var(--card);padding:1rem;border-radius:.6rem';ms.textContent=scheme||'No mark scheme came back. Try again.';rv.onclick=()=>{clearInterval(iv);ms.style.display='block';rv.remove()};box.append(rv,ms);
+const mk=el('button','btn','Mark my answers');const mo=el('div');mo.style.cssText='white-space:pre-wrap;margin:.75rem 0;line-height:1.6;background:var(--card);padding:1rem;border-radius:.6rem';mo.style.display='none';
+const np=el('button','btn ghost','New paper');np.style.marginLeft='.5rem';np.onclick=()=>{clearInterval(iv);box.remove();practice(course,u,L)};
+mk.onclick=()=>{const typed=ans.map((t,i)=>'Q'+(i+1)+' answer: '+(t.value.trim()||'(no answer)')).join('\n');if(!ans.some(t=>t.value.trim())){mo.style.display='block';mo.textContent='Type at least one answer first.';return}
+mk.disabled=true;mk.textContent='Marking…';clearInterval(iv);mo.style.display='block';mo.textContent='Marking your paper…';
+streamAI(`You are an examiner for ${course}, unit "${u}". Mark the student's answers using the paper and mark scheme below. For each question give the marks awarded out of the total in brackets, then one or two sentences of feedback on what they got right and what to add. Be fair to short answers. Finish with a line exactly in this form: TOTAL: score/total\n\nPAPER:\n${paper}\n\nMARK SCHEME:\n${scheme}\n\nSTUDENT ANSWERS:\n${typed}`,()=>{},'notes').then(res=>{
+mo.textContent=res;const m=res.match(/TOTAL:\s*(\d+)\s*\/\s*(\d+)/i);
+if(m&&+m[2]>0){const c=Math.max(1,Math.round(+m[1]/+m[2]*10));earn(c);praise('Paper marked: you scored '+m[1]+'/'+m[2]+' and earned '+c+' coins')}
+else{earn(2);praise('Paper marked: you earned 2 coins')}
+mk.textContent='Marked';np.style.display='inline-block';
+}).catch(e=>{mo.textContent=errMsg(e);mk.disabled=false;mk.textContent='Mark my answers'})};
+box.append(mk,np,mo);
 if(all[tk]){const a=el('a',null,'Official past papers: '+all[tk][0]);a.href=all[tk][2];a.target='_blank';a.rel='noopener';box.append(el('p','why','For real exam questions, use the official past papers:'),a)}
 }).catch(e=>{box.replaceChildren(el('p',null,errMsg(e)))})}
 function earned(){const v=localStorage.getItem('m-earned');return v===null?gc():(+v||0)}
