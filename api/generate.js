@@ -72,8 +72,9 @@ module.exports = async (req, res) => {
       ? '\n\n' + body.system.slice(0, 2000)
       : '');
 
-  // Output caps: chat replies are short; curriculum lists need about 1,000 to 1,500 tokens.
-  const maxTokens = body.kind === 'chat' ? 700 : 2000;
+  // Output caps. Keep these high enough for the visible answer: thinking is turned off below,
+  // and a low cap left the reply empty.
+  const maxTokens = body.kind === 'chat' ? 1200 : 4000;
 
   try {
     const response = await fetch(
@@ -88,6 +89,7 @@ module.exports = async (req, res) => {
         body: JSON.stringify({
           model: 'claude-haiku-5-5',
           max_tokens: maxTokens,
+          thinking: { type: 'disabled' },
           system,
           messages,
           stream: body.stream === true
