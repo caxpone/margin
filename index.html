@@ -162,7 +162,7 @@ footer{padding:3rem 0 3rem 3.5rem;color:var(--soft);font-size:.95rem}
 </head>
 <body class="authed">
 <div class="au" id="au"><div class="aubox"><button id="auc" aria-label="Close" style="all:unset;cursor:pointer;position:absolute;right:1rem;top:.75rem;font-size:1.2rem">✕</button><h2>Margin</h2><p class="why" id="aum">Log in to start revising.</p>
-<input id="aue" type="email" placeholder="Email" autocomplete="email" aria-label="Email"><input id="aup" type="password" placeholder="Password (8+ characters)" autocomplete="current-password" aria-label="Password">
+<input id="aue" type="email" placeholder="Email" autocomplete="email" aria-label="Email"><input id="aup" type="password" placeholder="Password (8+ characters)" autocomplete="current-password" aria-label="Password"><input id="arc" type="text" placeholder="Referral code" autocomplete="off" aria-label="Referral code" style="display:none">
 <button class="btn" id="aug">Log in</button><button class="sb" id="aus">New here? Create an account</button><button class="sb" id="aur">Forgot password?</button></div></div>
 <div class="wrap">
 <nav><span>Margin<span id="coins" class="coin" aria-live="polite">🪙 0</span><span id="lvl" class="coin alt"></span><span id="stk" class="coin alt"></span></span><div><a href="#" onclick="needLogin();return false">Log in</a><a href="#exams">Exams</a><a href="#subjects">Subjects</a><a href="#rewards">Rewards</a><a href="#method">Method</a><a href="#focus">Focus</a></div></nav>
@@ -517,17 +517,17 @@ c.onpointermove=e=>{if(sx==null)return;c._x=ox+e.clientX-sx;c._y=oy+e.clientY-sy
 window.needLogin=()=>{document.body.classList.add('needlogin')};
 document.addEventListener('DOMContentLoaded',()=>{const c=document.getElementById('auc');if(c)c.onclick=()=>document.body.classList.remove('needlogin')});
 const SB_URL='https://rwwwmygckhsjcvlolqqh.supabase.co',SB_KEY='sb_publishable_-d1EvwluGheMWeis9a8yow_o5kqk40E';
-(()=>{const m=document.getElementById('aum'),E=document.getElementById('aue'),P=document.getElementById('aup'),G=document.getElementById('aug'),S2=document.getElementById('aus'),R=document.getElementById('aur');let mode='in',rec=false;
+(()=>{const m=document.getElementById('aum'),E=document.getElementById('aue'),P=document.getElementById('aup'),G=document.getElementById('aug'),S2=document.getElementById('aus'),R=document.getElementById('aur'),RC=document.getElementById('arc');let mode='in',rec=false;
 if(SB_URL.startsWith('YOUR_')||!window.supabase){m.textContent='Sign-in isn’t set up yet. Add your Supabase details at the top of the sign-in script.';G.disabled=true;return}
 const sb=supabase.createClient(SB_URL,SB_KEY);
 const say=(t,bad)=>{m.textContent=t;m.style.color=bad?'var(--pen)':''};
-function setMode(x){mode=x;P.style.display=x==='reset'?'none':'';E.style.display=x==='new'?'none':'';P.autocomplete=x==='in'?'current-password':'new-password';
+function setMode(x){mode=x;P.style.display=x==='reset'?'none':'';RC.style.display=x==='up'?'':'none';E.style.display=x==='new'?'none':'';P.autocomplete=x==='in'?'current-password':'new-password';
 G.textContent={in:'Log in',up:'Create account',reset:'Send reset link',new:'Save new password'}[x];S2.style.display=x==='new'?'none':'';S2.textContent=x==='in'?'New here? Create an account':'I already have an account';R.style.display=x==='in'?'':'none';
 say({in:'Log in to start revising.',up:'Create your free account.',reset:'We’ll email you a link to reset your password.',new:'Choose a new password.'}[x])}
 S2.onclick=()=>setMode(mode==='in'?'up':'in');R.onclick=()=>setMode('reset');
 G.onclick=async()=>{const e=E.value.trim(),p=P.value;G.disabled=true;try{
 if(mode==='in'){const {error}=await sb.auth.signInWithPassword({email:e,password:p});if(error)say('That email or password isn’t right.',1)}
-else if(mode==='up'){if(p.length<8){say('Use at least 8 characters.',1);return}const {data,error}=await sb.auth.signUp({email:e,password:p});if(error)say(error.message,1);else if(!data.session){setMode('in');say('Almost there! Check your email and click the link to confirm, then log in.')}}
+else if(mode==='up'){if(RC.value.trim()!=='Cowlife123'){say('That referral code isn’t valid.',1);return}if(p.length<8){say('Use at least 8 characters.',1);return}const {data,error}=await sb.auth.signUp({email:e,password:p,options:{data:{referral:RC.value.trim()}}});if(error)say(error.message,1);else if(!data.session){setMode('in');say('Almost there! Check your email and click the link to confirm, then log in.')}}
 else if(mode==='reset'){const {error}=await sb.auth.resetPasswordForEmail(e,{redirectTo:location.origin});say(error?error.message:'Check your email for the reset link.',!!error)}
 else{if(p.length<8){say('Use at least 8 characters.',1);return}const {error}=await sb.auth.updateUser({password:p});if(error)say(error.message,1);else{rec=false;const {data}=await sb.auth.getSession();apply(data.session)}}
 }catch(x){say('Something went wrong. Try again.',1)}finally{G.disabled=false}};
