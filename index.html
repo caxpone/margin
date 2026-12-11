@@ -165,7 +165,7 @@ footer{padding:3rem 0 3rem 3.5rem;color:var(--soft);font-size:.95rem}
 <input id="aue" type="email" placeholder="Email" autocomplete="email" aria-label="Email"><input id="aup" type="password" placeholder="Password (8+ characters)" autocomplete="current-password" aria-label="Password"><input id="apc" type="password" placeholder="Type your password again" autocomplete="new-password" aria-label="Confirm password" style="display:none"><input id="arc" type="text" placeholder="Referral code" autocomplete="off" aria-label="Referral code" style="display:none">
 <button class="btn" id="aug">Log in</button><button class="sb" id="aus">New here? Create an account</button><button class="sb" id="aur">Forgot password?</button></div></div>
 <div class="wrap">
-<nav><span>Margin<span id="coins" class="coin" aria-live="polite">🪙 0</span><span id="lvl" class="coin alt"></span><span id="stk" class="coin alt"></span></span><div><a href="#" onclick="needLogin();return false">Log in</a><a href="#account" onclick="if(!window.__tok){needLogin();return false}">Account</a><a href="#exams">Exams</a><a href="#subjects">Subjects</a><a href="#rewards">Rewards</a><a href="#method">Method</a><a href="#focus">Focus</a></div></nav>
+<nav><span>Margin<span id="coins" class="coin" aria-live="polite">🪙 0</span><span id="lvl" class="coin alt"></span><span id="stk" class="coin alt"></span><img id="navav" alt="Your profile picture" style="display:none;width:1.8rem;height:1.8rem;border-radius:50%;object-fit:cover;vertical-align:middle;margin-left:.4rem;border:2px solid var(--ink)"></span><div><a href="#" onclick="needLogin();return false">Log in</a><a href="#account" onclick="if(!window.__tok){needLogin();return false}">Account</a><a href="#exams">Exams</a><a href="#subjects">Subjects</a><a href="#rewards">Rewards</a><a href="#memory">Memory</a><a href="#practicals">Practicals</a><a href="#method">Method</a><a href="#focus">Focus</a></div></nav>
 <header class="hero">
 <div class="fls" aria-hidden="true">
 <div class="fl" data-d="1.2" data-r="6" style="top:12%;right:4%"><div class="card" style="animation-delay:.9s"><small>AP score</small><b>5</b><small>Calculus BC</small></div></div>
@@ -197,6 +197,35 @@ footer{padding:3rem 0 3rem 3.5rem;color:var(--soft);font-size:.95rem}
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="Curriculum"><div class="ovp"><button class="ovx" id="ovx" aria-label="Close curriculum">✕</button><div class="cur" id="cur"></div></div></div>
 </section>
 
+<section id="memory">
+<h2>Memory cards</h2>
+<p style="margin:0;color:var(--soft)">Pick a curriculum, exam board, subject and unit. Each unit gets its own key terms and definitions. Get a card right and it comes back less often. Get it wrong and it comes back soon, so it sticks.</p>
+<style>
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.7rem;background:linear-gradient(160deg,var(--card),var(--card));border-radius:1.1rem;padding:1.1rem;box-shadow:0 10px 30px rgba(0,0,0,.18),inset 0 0 0 1px var(--grid);margin-top:1rem;max-width:48rem}
+.pick select{appearance:none;-webkit-appearance:none;width:100%;padding:.75rem 2.4rem .75rem 1rem;border-radius:.8rem;border:1.5px solid var(--ink);background-color:transparent;background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);background-position:calc(100% - 1.1rem) 52%,calc(100% - .8rem) 52%;background-size:.4rem .4rem,.4rem .4rem;background-repeat:no-repeat;font:600 .95rem/1.2 "Bricolage Grotesque",sans-serif;color:var(--ink);cursor:pointer;transition:box-shadow .2s,transform .2s}
+.pick select:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(0,0,0,.18)}
+.pick select:focus{outline:none;box-shadow:0 0 0 3px #f6c945}
+.pick select[hidden]{display:none}
+.pick select{background-color:var(--card);border:1.5px solid color-mix(in srgb,var(--ink) 45%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 2px 8px rgba(0,0,0,.2)}
+.pick select:hover{border-color:#f6c945}
+.pick option{background:var(--card);color:var(--ink);padding:.5rem}
+.pick select:focus{border-color:#f6c945;box-shadow:0 0 0 3px rgba(246,201,69,.35)}
+.pick-unit select{background-color:var(--card)}
+.pick-unit{grid-column:1/-1}
+.pick-unit select{font-size:1.02rem;padding-top:.85rem;padding-bottom:.85rem}
+</style>
+<div class="pick" id="mpick"></div>
+<div class="pick pick-unit" style="margin-top:.6rem"><select id="mu" aria-label="Unit"></select></div>
+<div id="mbox" style="margin-top:1rem"></div>
+</section>
+
+<section id="practicals">
+<h2>Required practicals</h2>
+<p style="margin:0;color:var(--soft)">Pick the curriculum, exam board and science subject. You get the practicals the exam can ask about: the aim, method, variables, results, safety and the mistakes that lose marks.</p>
+<div class="pick" id="ppick"></div>
+<div id="pbox" style="margin-top:1rem"></div>
+</section>
+
 <section id="rewards">
 <style>
 .rank{display:flex;justify-content:space-between;gap:1rem;padding:.6rem .9rem;border-radius:.6rem;background:var(--card);box-shadow:inset 0 0 0 1px var(--grid)}
@@ -219,6 +248,7 @@ footer{padding:3rem 0 3rem 3.5rem;color:var(--soft);font-size:.95rem}
 <style>.acct-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.75rem;max-width:44rem}.acct-card{background:var(--card);border-radius:.8rem;padding:1rem;box-shadow:inset 0 0 0 1px var(--grid)}.acct-card small{display:block;color:var(--soft)}.acct-card b{display:block;font:800 1.4rem "Bricolage Grotesque",sans-serif;margin-top:.25rem;overflow-wrap:anywhere}</style>
 <h2>My account</h2>
 <p style="margin:0;color:var(--soft)">Your progress follows your account on every device.</p>
+<div style="margin-top:1.25rem"><h3 style="margin:0 0 .6rem">Pick your character</h3><div style="display:flex;align-items:center;gap:1rem;margin-bottom:.9rem"><img id="avimg" alt="Your character" style="display:none;width:96px;height:96px;border-radius:50%;box-shadow:0 8px 22px rgba(0,0,0,.25)"><p class="why" style="margin:0">Tap a character to make it yours. It shows on your account and on every device you log in on.</p></div><div id="avgrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(4.5rem,1fr));gap:.6rem;max-width:40rem"></div></div>
 <div id="acct" style="margin-top:1.25rem"></div>
 <button class="btn ghost" id="lo">Sign out</button>
 </section>
@@ -379,7 +409,7 @@ function drawBoards(){const B=document.getElementById('boards');B.hidden=tk==='a
 const CAT={ap:{'Math & Computer Science':['Calculus AB','Calculus BC','Precalculus','Statistics','Computer Science A','Computer Science Principles'],'Sciences':['Biology','Chemistry','Environmental Science','Physics 1','Physics 2','Physics C: Mechanics','Physics C: Electricity and Magnetism'],'History & Social Sciences':['US History','World History: Modern','European History','African American Studies','US Government and Politics','Comparative Government and Politics','Human Geography','Macroeconomics','Microeconomics','Psychology'],'English':['English Language and Composition','English Literature and Composition'],'Arts':['Art History','Music Theory','2-D Art and Design','3-D Art and Design','Drawing'],'World Languages':['Chinese Language and Culture','French Language and Culture','German Language and Culture','Italian Language and Culture','Japanese Language and Culture','Latin','Spanish Language and Culture','Spanish Literature and Culture'],'Capstone':['Seminar','Research']},
 gcse:{'Core':['Maths','English Language','English Literature','Combined Science'],'Sciences':['Biology','Chemistry','Physics','Computer Science','Statistics','Astronomy','Geology'],'Humanities':['History','Geography','Religious Studies','Psychology','Sociology','Ancient History','Classical Civilisation','Citizenship Studies'],'Languages':['French','Spanish','German','Italian','Chinese (Mandarin)','Latin'],'Creative':['Art and Design','Design and Technology','Drama','Music','Dance','Film Studies','Media Studies'],'Practical & Business':['Business','Economics','Engineering','Food Preparation and Nutrition','Physical Education']}};
 CAT.igcse={'Core':['Mathematics','Additional Mathematics','English as a First Language','English as a Second Language','English Literature'],'Sciences':['Biology','Chemistry','Physics','Combined Science','Co-ordinated Sciences','Computer Science','Environmental Management'],'Humanities & Business':['History','Geography','Economics','Business Studies','Accounting','Sociology','Global Perspectives','Religious Studies'],'Languages':['Arabic','French','Spanish','German','Chinese (Mandarin)','Latin'],'Creative & Practical':['Art and Design','Music','Drama','Design and Technology','Food and Nutrition','Physical Education','Information and Communication Technology']};
-CAT.ushs={'Maths':['Algebra 1','Geometry','Algebra 2','Precalculus'],'Sciences':['Biology','Chemistry','Physics 1','Earth Science'],'English':['English 9','English 10','English 11','English 12'],'Social Studies':['US History','World History','US Government','Economics'],'Languages':['Spanish','French']};
+CAT.ushs={'Maths':['Algebra 1','Geometry','Algebra 2','Precalculus'],'Sciences':['Biology','Chemistry','Physics 1','Earth Science','Environmental Science'],'English':['English 9','English 10','English 11','English 12'],'Social Studies':['US History','World History','US Government','Economics','Sociology'],'Languages':['Spanish','French']};
 CAT.alevel={'Maths & Computing':['Mathematics','Further Mathematics','Statistics','Computer Science'],'Sciences':['Biology','Chemistry','Physics','Environmental Science','Geology','Psychology'],'Humanities & Social Sciences':['History','Geography','Politics','Sociology','Law','Philosophy','Religious Studies','Classical Civilisation'],'Business & Economics':['Business','Economics','Accounting'],'English & Languages':['English Literature','English Language','English Language and Literature','French','Spanish','German','Arabic','Latin'],'Creative & Practical':['Art and Design','Music','Drama and Theatre','Film Studies','Media Studies','Design and Technology','Physical Education']};
 function subj(k){tk=k;cs='';board=ldBoard(k);drawBoards();ch.replaceChildren();ch.className='groups';let first=null;
 for(const [g,list] of Object.entries(CAT[k])){const grp=el('div','grp'),row=el('div','chips');grp.append(el('p','gh',g));
@@ -567,8 +597,8 @@ const SB_URL='https://rwwwmygckhsjcvlolqqh.supabase.co',SB_KEY='sb_publishable_-
 (()=>{const m=document.getElementById('aum'),E=document.getElementById('aue'),P=document.getElementById('aup'),G=document.getElementById('aug'),S2=document.getElementById('aus'),R=document.getElementById('aur'),RC=document.getElementById('arc'),PC=document.getElementById('apc');let mode='in',rec=false;
 if(SB_URL.startsWith('YOUR_')||!window.supabase){m.textContent='Sign-in isn’t set up yet. Add your Supabase details at the top of the sign-in script.';G.disabled=true;return}
 const sb=supabase.createClient(SB_URL,SB_KEY);
-let pushT;window.schedulePush=()=>{clearTimeout(pushT);pushT=setTimeout(async()=>{const u=window.__uid;if(!u)return;const st=JSON.parse(localStorage.getItem('m-stats')||'{}');await sb.from('progress').upsert({user_id:u,data:st,updated_at:new Date().toISOString()})},1500)};
-async function pullStats(uid){try{const {data}=await sb.from('progress').select('data').eq('user_id',uid).maybeSingle();const a=getStats(),b=(data&&data.data)||{};const m={answered:Math.max(a.answered||0,b.answered||0),correct:Math.max(a.correct||0,b.correct||0),quizzes:[...new Set([...(a.quizzes||[]),...(b.quizzes||[])])],subs:[...new Set([...(a.subs||[]),...(b.subs||[])])]};localStorage.setItem('m-stats',JSON.stringify(m));window.__uid=uid;window.schedulePush();if(window.renderAccount)renderAccount()}catch(e){}}
+let pushT;window.schedulePush=()=>{clearTimeout(pushT);pushT=setTimeout(async()=>{const u=window.__uid;if(!u)return;const st=JSON.parse(localStorage.getItem('m-stats')||'{}');await sb.from('progress').upsert({user_id:u,data:Object.assign({},st,{avatar:localStorage.getItem('m-avatar')||''}),updated_at:new Date().toISOString()})},1500)};
+async function pullStats(uid){try{const {data}=await sb.from('progress').select('data').eq('user_id',uid).maybeSingle();const a=getStats(),b=(data&&data.data)||{};const m={answered:Math.max(a.answered||0,b.answered||0),correct:Math.max(a.correct||0,b.correct||0),quizzes:[...new Set([...(a.quizzes||[]),...(b.quizzes||[])])],subs:[...new Set([...(a.subs||[]),...(b.subs||[])])]};localStorage.setItem('m-stats',JSON.stringify(m));const av=b.avatar;if(av&&!localStorage.getItem('m-avatar')){try{localStorage.setItem('m-avatar',av)}catch(e){}}if(window.paintAvatar)paintAvatar();window.__uid=uid;window.schedulePush();if(window.renderAccount)renderAccount()}catch(e){}}
 const say=(t,bad)=>{m.textContent=t;m.style.color=bad?'var(--pen)':''};
 function setMode(x){mode=x;P.style.display=x==='reset'?'none':'';RC.style.display=x==='up'?'':'none';PC.style.display=x==='up'?'':'none';E.style.display=x==='new'?'none':'';P.autocomplete=x==='in'?'current-password':'new-password';
 G.textContent={in:'Log in',up:'Create account',reset:'Send reset link',new:'Save new password'}[x];S2.style.display=x==='new'?'none':'';S2.textContent=x==='in'?'New here? Create an account':'I already have an account';R.style.display=x==='in'?'':'none';
@@ -581,10 +611,91 @@ else if(mode==='reset'){const {error}=await sb.auth.resetPasswordForEmail(e,{red
 else{if(p.length<8){say('Use at least 8 characters.',1);return}const {error}=await sb.auth.updateUser({password:p});if(error)say(error.message,1);else{rec=false;const {data}=await sb.auth.getSession();apply(data.session)}}
 }catch(x){say('Something went wrong. Try again.',1)}finally{G.disabled=false}};
 P.onkeydown=E.onkeydown=e=>{if(e.key==='Enter')G.click()};
-const apply=s=>{window.__tok=s?s.access_token:'';window.__email=s?s.user.email:'';if(!s)window.__uid=null;if(s)pullStats(s.user.id);if(window.renderAccount)renderAccount();document.body.classList.toggle('authed',!!s);if(s){P.value='';document.body.classList.remove('needlogin')}};
+const apply=s=>{if(!s){try{localStorage.removeItem('m-avatar')}catch(e){}}if(window.paintAvatar)paintAvatar();window.__tok=s?s.access_token:'';window.__email=s?s.user.email:'';if(!s)window.__uid=null;if(s)pullStats(s.user.id);if(window.renderAccount)renderAccount();document.body.classList.toggle('authed',!!s);if(s){P.value='';document.body.classList.remove('needlogin')}};
 sb.auth.onAuthStateChange((ev,s)=>{if(ev==='PASSWORD_RECOVERY'){rec=true;document.body.classList.remove('authed');setMode('new');return}if(!rec)apply(s)});
 sb.auth.getSession().then(({data})=>{if(!rec)apply(data.session)});
 document.getElementById('lo').onclick=()=>sb.auth.signOut();setMode('in')})();
+</script>
+
+<script>
+const TRACKS=['gcse','igcse','alevel','ap','ushs'];
+const MINT=[0,1,3,7,14];
+const fmtD=ts=>ts?new Date(ts).toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'never';
+const ltOf=(t,b)=>t==='ap'||(t==='gcse'&&b==='AQA')?t:t+b;
+const subjectsOf=t=>Object.values(CAT[t]||{}).flat();
+function fillSel(sel,items){sel.replaceChildren(...items.map(x=>{const o=el('option',null,x.lab);o.value=x.value;return o}))}
+function unitsOf(ck){try{return JSON.parse(localStorage.getItem(ck))||[]}catch(e){return[]}}
+function mkPicker(box,p,sci,onChange){
+ const T=el('select'),B=el('select'),S3=el('select');
+ T.id=p+'t';B.id=p+'b';S3.id=p+'s';
+ T.setAttribute('aria-label','Curriculum');B.setAttribute('aria-label','Exam board');S3.setAttribute('aria-label','Subject');
+ fillSel(T,TRACKS.map(t=>({lab:TL[t],value:t})));
+ const refresh=()=>{const t=T.value,bds=BO[t]||[];fillSel(B,bds.map(x=>({lab:x,value:x})));B.value=ldBoard(t);B.hidden=t==='ap';
+  let subs=subjectsOf(t);if(sci)subs=subs.filter(x=>/bio|chem|phys|scien|geolog|earth/i.test(x));fillSel(S3,subs.map(x=>({lab:x,value:x})));onChange()};
+ T.onchange=refresh;B.onchange=onChange;S3.onchange=onChange;
+ box.replaceChildren(T,B,S3);refresh();return{T,B,S3}
+}
+function memCk(){const T=document.getElementById('mpickt'),B=document.getElementById('mpickb'),S3=document.getElementById('mpicks');const t=T.value,b=B.value,s=S3.value;return{t,b,s,ck:'m-c-'+ltOf(t,b)+s,lab:(t==='ap'?'AP':TL[t]+' '+b)+' '+s}}
+function memUnits(){const x=memCk(),us=unitsOf(x.ck),u=document.getElementById('mu'),box=document.getElementById('mbox');
+ if(!us.length){u.hidden=true;u.replaceChildren();box.replaceChildren(el('p','why','No units saved for '+x.lab+' yet.'));const btn=el('button','btn','Load the units');btn.onclick=loadCurr;box.append(btn);return}
+ u.hidden=false;fillSel(u,us.map((v,i)=>({lab:v.name,value:i})));openUnit()}
+async function loadCurr(){const x=memCk(),box=document.getElementById('mbox');box.replaceChildren(el('p','why','Writing the units for '+x.lab+'…'));
+ try{const txt=await streamAI('Give the full official course curriculum for '+(x.t==='ap'?'AP':TL[x.t])+' '+x.s+(x.t!=='ap'?' ('+x.b+' specification. If '+x.b+' does not offer this subject, use the board that does and name it in the first unit)':'')+'. Use exactly this plain-text format and nothing else:\n## Unit name\n- subtopic name\n(3 to 6 subtopics per unit, every unit in syllabus order).',()=>{},'notes');
+ const c=parseCur(txt);if(!c.length)throw new Error('none');sv(x.ck,c);memUnits()}
+ catch(e){box.replaceChildren(el('p',null,'Could not load the units. Try again.'));const r=el('button','btn','Try again');r.onclick=loadCurr;box.append(r)}}
+async function openUnit(){const x=memCk(),ui=+document.getElementById('mu').value,us=unitsOf(x.ck),box=document.getElementById('mbox');const unit=us[ui];if(!unit)return;
+ const key='m-mem-'+x.ck+'-'+ui;let cards=null;try{cards=JSON.parse(localStorage.getItem(key))}catch(e){}
+ if(!cards){box.replaceChildren(el('p','why','Writing the key terms for '+unit.name+'…'));
+  try{const txt=await streamAI('List the most important vocabulary and definitions a '+x.lab+' student must know for the unit "'+unit.name+'". Return JSON only: an array of 14 objects like {"t":"term","d":"precise definition under 25 words"}. No other text.',()=>{},'notes');
+  const arr=JSON.parse(txt.slice(txt.indexOf('['),txt.lastIndexOf(']')+1));cards=arr.filter(c=>c.t&&c.d).map(c=>({t:c.t,d:c.d,box:0,due:0,last:0,right:0}));if(!cards.length)throw new Error('none');sv(key,cards)}
+  catch(e){box.replaceChildren(el('p',null,'Could not write the cards. Try again.'));const r=el('button','btn','Try again');r.onclick=openUnit;box.append(r);return}}
+ memSession(key,cards)}
+function memSession(key,cards){const box=document.getElementById('mbox'),now=Date.now();
+ const due=cards.map((c,i)=>i).filter(i=>cards[i].due<=now).sort((a,b)=>cards[a].box-cards[b].box);
+ const stat=el('p','why',due.length+' due now · '+cards.length+' cards in this unit');
+ if(!due.length){const soon=Math.min(...cards.map(c=>c.due));box.replaceChildren(stat,el('p',null,'Nothing due right now. The next card comes back on '+fmtD(soon)+'.'));return}
+ let qi=0,reviewed=0;const queue=due.slice();
+ const draw=()=>{box.replaceChildren(stat);if(qi>=queue.length){box.append(el('p',null,'Session finished. Come back when the next cards are due.'));if(reviewed>=5)earn(1);return}
+  const i=queue[qi],c=cards[i];let shown=false;
+  const meta=el('p','why','Last answered: '+fmtD(c.last)+' · Last right: '+fmtD(c.right));
+  const face=el('div',null,c.t);face.style.cssText='font:700 1.15rem/1.45 "Bricolage Grotesque",sans-serif;padding:1.25rem;min-height:6rem;display:grid;place-items:center;text-align:center';
+  const card=el('div');card.style.cssText='background:var(--card);border:2px solid var(--ink);border-radius:1.1rem;cursor:pointer;margin:1rem 0';card.append(face);
+  card.onclick=()=>{shown=!shown;face.textContent=shown?c.d:c.t;face.style.font=shown?'400 1rem/1.5 system-ui,sans-serif':'700 1.15rem/1.45 "Bricolage Grotesque",sans-serif'};
+  const row=el('div','chips');const miss=el('button','btn ghost','Missed it'),got=el('button','btn','Got it');
+  const answer=right=>{const t=Date.now();c.last=t;if(right){c.right=t;c.box=Math.min(c.box+1,4);c.due=t+MINT[c.box]*864e5}else{c.box=0;c.due=t;queue.push(i)}cards[i]=c;sv(key,cards);reviewed++;qi++;draw()};
+  miss.onclick=()=>answer(false);got.onclick=()=>answer(true);row.append(miss,got);
+  box.append(meta,card,row,el('p','why',(qi+1)+' of '+queue.length))};
+ draw()}
+function showPrac(){const T=document.getElementById('ppickt'),B=document.getElementById('ppickb'),S3=document.getElementById('ppicks'),box=document.getElementById('pbox');
+ const t=T.value,b=B.value,s=S3.value,key='m-rp-'+ltOf(t,b)+s,lab=(t==='ap'?'AP':TL[t]+' '+b)+' '+s;
+ if(!s){box.replaceChildren(el('p','why','No science subject for this curriculum.'));return}
+ let txt=null;try{txt=localStorage.getItem(key)}catch(e){}
+ if(txt){renderPrac(txt);return}
+ box.replaceChildren(el('p','why','Writing the required practicals for '+lab+'…'));
+ streamAI('List the required practicals that the '+lab+' exam can examine. For each give: the aim, the method in 4 to 6 numbered steps, the independent, dependent and control variables, the results and graph to expect, the safety point, the common mistakes that lose marks, and how it is examined. Use exactly this plain-text format and nothing else:\n## Practical name\nAim: ...\nMethod: ...\nVariables: ...\nResults: ...\nSafety: ...\nMistakes: ...\nExam: ...',()=>{},'notes')
+ .then(res=>{try{localStorage.setItem(key,res)}catch(e){}renderPrac(res)})
+ .catch(e=>{box.replaceChildren(el('p',null,errMsg(e)));const r=el('button','btn','Try again');r.onclick=showPrac;box.append(r)})}
+function renderPrac(txt){const box=document.getElementById('pbox');box.replaceChildren();
+ txt.split(/\n(?=## )/).forEach(b=>{const lines=b.trim().split('\n');const h=lines.shift().replace(/^##\s*/,'');if(!h)return;const w=el('div');w.style.cssText='background:var(--card);border-radius:.8rem;padding:1rem;margin:.75rem 0';w.append(el('h3',null,h));
+  lines.forEach(l=>{if(!l.trim())return;const m=l.match(/^(Aim|Method|Variables|Results|Safety|Mistakes|Exam):\s*(.*)$/);const p=el('p');p.style.cssText='margin:.35rem 0;line-height:1.5;white-space:pre-wrap';if(m){p.append(el('b',null,m[1]+': '),m[2])}else p.textContent=l;w.append(p)});box.append(w)});
+ if(!box.children.length)box.append(el('p','why',txt))}
+mkPicker(document.getElementById('mpick'),'mpick',false,memUnits);
+mkPicker(document.getElementById('ppick'),'ppick',true,showPrac);
+document.getElementById('mu').onchange=openUnit;
+</script>
+
+<script>
+const AVATARS=[['🦊','#ffb36b'],['🐼','#a9d8ff'],['🐸','#9be8a6'],['🦁','#ffd866'],['🐯','#ffbf5e'],['🐵','#d4a97f'],['🐨','#cfd8e3'],['🐙','#d9b0ff'],['🦄','#ffc2ea'],['🐧','#93dcef'],['🐰','#ffd6e0'],['🐶','#f3dfb8'],['🐲','#84e6b8'],['🦖','#bfeaa0'],['🚀','#8fb0ff'],['🎓','#f6c945']];
+function avSvg(e,c){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="'+c+'"/><text x="50" y="54" font-size="56" text-anchor="middle" dominant-baseline="central" font-family="Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif">'+e+'</text></svg>')}
+function paintAvatar(){const a=localStorage.getItem('m-avatar')||'';['avimg','navav'].forEach(id=>{const im=document.getElementById(id);if(im){im.src=a;im.style.display=a?'inline-block':'none'}});buildAvGrid()}
+window.paintAvatar=paintAvatar;
+function buildAvGrid(){const g=document.getElementById('avgrid');if(!g)return;const cur=localStorage.getItem('m-avatar')||'';
+ g.replaceChildren(...AVATARS.map(([e,c])=>{const u=avSvg(e,c);const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Pick this character');
+  b.style.cssText='border:none;background:none;padding:0;cursor:pointer;border-radius:50%;outline:'+(u===cur?'3px solid #f6c945':'2px solid transparent')+';outline-offset:3px;transition:transform .15s';
+  const im=document.createElement('img');im.src=u;im.alt='';im.style.cssText='width:4.2rem;height:4.2rem;display:block';b.append(im);
+  b.onmouseenter=()=>{b.style.transform='scale(1.08)'};b.onmouseleave=()=>{b.style.transform=''};
+  b.onclick=()=>{try{localStorage.setItem('m-avatar',u)}catch(err){}const im2=document.getElementById('avimg');paintAvatar();if(window.schedulePush)window.schedulePush();toast('Character saved')};return b}))}
+buildAvGrid();
 </script>
 </body>
 </html>
