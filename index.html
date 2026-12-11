@@ -159,6 +159,26 @@ footer{padding:3rem 0 3rem 3.5rem;color:var(--soft);font-size:.95rem}
 @media (max-width:600px){.wrap::before{left:1.1rem}nav,header,section,footer{padding-left:1.4rem}nav a{display:none}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}}
 </style>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Margin">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#121A2C">
+<style>
+html,body{-webkit-text-size-adjust:100%;overflow-x:hidden}
+input,select,textarea{font-size:16px}
+button,.btn,.sb,.chips button,.chips select{min-height:44px}
+.ov,.ovp{max-height:100vh;max-height:100dvh}
+.chat{max-height:calc(100dvh - 7rem)}
+@media (max-width:600px){
+ nav{flex-wrap:wrap;gap:.5rem;padding-right:1.4rem}
+ nav>div{display:flex;overflow-x:auto;width:100%;gap:1rem;-webkit-overflow-scrolling:touch;padding-bottom:.3rem;scrollbar-width:none}
+ nav>div::-webkit-scrollbar{display:none}
+ nav a{display:inline-block!important;white-space:nowrap;flex:0 0 auto}
+ .pick{grid-template-columns:1fr 1fr}
+ .timer{padding:1.25rem;gap:1.25rem}
+ .card,.acct-card{max-width:100%}
+}
+</style>
 </head>
 <body class="authed">
 <div class="au" id="au"><div class="aubox"><button id="auc" aria-label="Close" style="all:unset;cursor:pointer;position:absolute;right:1rem;top:.75rem;font-size:1.2rem">✕</button><h2>Margin</h2><p class="why" id="aum">Log in to start revising.</p>
