@@ -165,7 +165,7 @@ footer{padding:3rem 0 3rem 3.5rem;color:var(--soft);font-size:.95rem}
 <input id="aue" type="email" placeholder="Email" autocomplete="email" aria-label="Email"><input id="aup" type="password" placeholder="Password (8+ characters)" autocomplete="current-password" aria-label="Password"><input id="apc" type="password" placeholder="Type your password again" autocomplete="new-password" aria-label="Confirm password" style="display:none"><input id="arc" type="text" placeholder="Referral code" autocomplete="off" aria-label="Referral code" style="display:none">
 <button class="btn" id="aug">Log in</button><button class="sb" id="aus">New here? Create an account</button><button class="sb" id="aur">Forgot password?</button></div></div>
 <div class="wrap">
-<nav><span>Margin<span id="coins" class="coin" aria-live="polite">🪙 0</span><span id="lvl" class="coin alt"></span><span id="stk" class="coin alt"></span><img id="navav" alt="Your profile picture" style="display:none;width:1.8rem;height:1.8rem;border-radius:50%;object-fit:cover;vertical-align:middle;margin-left:.4rem;border:2px solid var(--ink)"></span><div><a href="#" onclick="needLogin();return false">Log in</a><a href="#account" onclick="if(!window.__tok){needLogin();return false}">Account</a><a href="#exams">Exams</a><a href="#subjects">Subjects</a><a href="#rewards">Rewards</a><a href="#memory">Memory</a><a href="#practicals">Practicals</a><a href="#method">Method</a><a href="#focus">Focus</a></div></nav>
+<nav><span>Margin<span id="coins" class="coin" aria-live="polite">🪙 0</span><span id="lvl" class="coin alt"></span><span id="stk" class="coin alt"></span><img id="navav" alt="Your profile picture" style="display:none;width:1.8rem;height:1.8rem;border-radius:50%;object-fit:cover;vertical-align:middle;margin-left:.4rem;border:2px solid var(--ink)"></span><div><a id="loginlink" href="#" onclick="needLogin();return false">Log in</a><a href="#account" onclick="if(!window.__tok){needLogin();return false}">Account</a><a href="#exams">Exams</a><a href="#subjects">Subjects</a><a href="#rewards">Rewards</a><a href="#memory">Memory</a><a href="#practicals">Practicals</a><a href="#method">Method</a><a href="#focus">Focus</a></div></nav>
 <header class="hero">
 <div class="fls" aria-hidden="true">
 <div class="fl" data-d="1.2" data-r="6" style="top:12%;right:4%"><div class="card" style="animation-delay:.9s"><small>AP score</small><b>5</b><small>Calculus BC</small></div></div>
@@ -263,12 +263,12 @@ footer{padding:3rem 0 3rem 3.5rem;color:var(--soft);font-size:.95rem}
 </section>
 
 <section id="focus">
-<h2>Focus for 25 minutes</h2>
+<h2 id="fh">Focus for 25 minutes</h2>
 <div class="timer">
 <svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="bgc" cx="60" cy="60" r="52"/><circle class="fg" id="arc" cx="60" cy="60" r="52"/><text id="tt" x="60" y="68" text-anchor="middle">25:00</text></svg>
 <div>
 <p style="margin:0" id="msg">One topic, phone in another room. Take a 5-minute break when the ring closes.</p>
-<button class="btn" id="go">Start</button><button class="btn ghost" id="rs">Reset</button>
+<label style="display:flex;align-items:center;gap:.6rem;margin:0 0 .8rem;font-weight:600">Minutes <input id="mins" type="number" min="1" max="180" value="25" aria-label="Timer length in minutes" style="width:5.5rem;padding:.5rem .6rem;border-radius:.6rem;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);font:inherit"></label><button class="btn" id="go">Start</button><button class="btn ghost" id="rs">Reset</button>
 </div>
 </div>
 </section>
@@ -456,13 +456,15 @@ function render(k){subj(k);tr.innerHTML=D[k].map(c=>`<div><h3>${c.h}</h3><p>${c.
 function move(b){pill.style.width=b.offsetWidth+'px';pill.style.transform=`translateX(${b.offsetLeft-4}px)`}
 bs.forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-pressed')==='true')return;bs.forEach(x=>x.setAttribute('aria-pressed',x===b));move(b);tr.classList.add('out');setTimeout(()=>{render(b.dataset.t);tr.classList.remove('out')},250)});
 render('ap');requestAnimationFrame(()=>move(bs[0]));addEventListener('resize',()=>move(bs.find(b=>b.getAttribute('aria-pressed')==='true')));
-const C=2*Math.PI*52,arc=document.getElementById('arc'),tt=document.getElementById('tt'),go=document.getElementById('go');
-arc.style.strokeDasharray=C;let left=1500,id=null;
-function draw(){tt.textContent=`${String(Math.floor(left/60)).padStart(2,'0')}:${String(left%60).padStart(2,'0')}`;arc.style.strokeDashoffset=C*(left/1500)}
+const C=2*Math.PI*52,arc=document.getElementById('arc'),tt=document.getElementById('tt'),go=document.getElementById('go'),mins=document.getElementById('mins');
+arc.style.strokeDasharray=C;let total=1500,left=1500,id=null;
+function setTotal(){let m=parseInt(mins.value,10);if(!m||m<1)m=25;if(m>180)m=180;mins.value=m;total=m*60;left=total;document.getElementById('fh').textContent='Focus for '+m+' minute'+(m===1?'':'s');go.textContent='Start';draw()}
+function draw(){tt.textContent=`${String(Math.floor(left/60)).padStart(2,'0')}:${String(left%60).padStart(2,'0')}`;arc.style.strokeDashoffset=C*(left/total)}
+mins.onchange=()=>{if(!id)setTotal()};
 draw();
 go.onclick=()=>{if(id){clearInterval(id);id=null;go.textContent='Resume';return}
-go.textContent='Pause';id=setInterval(()=>{left--;draw();if(left<=0){clearInterval(id);id=null;go.textContent='Start';left=1500;document.getElementById('msg').textContent='Session done. +1 coin! Take a 5-minute break, then go again.';earn(1);boom();setTimeout(draw,1200)}},1000)};
-document.getElementById('rs').onclick=()=>{clearInterval(id);id=null;left=1500;go.textContent='Start';draw()};
+if(left<=0)left=total;go.textContent='Pause';id=setInterval(()=>{left--;draw();if(left<=0){clearInterval(id);id=null;go.textContent='Start';left=total;document.getElementById('msg').textContent='Session done. +1 coin! Take a 5-minute break, then go again.';earn(1);boom();setTimeout(draw,1200)}},1000)};
+document.getElementById('rs').onclick=()=>{clearInterval(id);id=null;setTotal()};
 </script>
 <button class="fab" id="fab" aria-expanded="false">💬 Ask <span id="tn">Bradley</span></button>
 <div class="chat" id="chat" role="dialog" aria-label="Study tutor"><div class="ch"><span><span id="th">Bradley</span> · your study tutor</span><button id="cx" aria-label="Close">✕</button></div><div class="tutor-bar"><style>.tutor-bar{display:flex;gap:.6rem;align-items:center;padding:.7rem .9rem;background:linear-gradient(135deg,var(--card),var(--bg));border-bottom:2px solid var(--ink)}.tutor-bar select{flex:1;min-width:0;appearance:none;padding:.5rem 2.2rem .5rem .9rem;border-radius:999px;border:2px solid var(--ink);background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%231B2A4A' fill='none' stroke-width='2'/%3E%3C/svg%3E") no-repeat right .9rem center;color:var(--ink);font:700 .95rem "Bricolage Grotesque",sans-serif;cursor:pointer}.tutor-bar button{all:unset;cursor:pointer;background:var(--pen);color:#fff;font:700 .9rem "Bricolage Grotesque",sans-serif;padding:.5rem 1.1rem;border-radius:999px;transition:transform .15s}.tutor-bar button:active{transform:scale(.95)}</style><select id="tname" aria-label="Tutor name"><option>Bradley</option><option>Radley</option></select><button id="tsave">Save name</button></div><div class="msgs" id="msgs" aria-live="polite"></div><div class="qc"><button>Explain it simply</button><button>Quiz me</button><button>Memory trick</button><button>Fun fact</button></div><div class="cin"><input id="cq" placeholder="Ask about any topic…" aria-label="Your question"><button id="csend">Send</button></div></div>
@@ -651,20 +653,30 @@ async function openUnit(){const x=memCk(),ui=+document.getElementById('mu').valu
   catch(e){box.replaceChildren(el('p',null,'Could not write the cards. Try again.'));const r=el('button','btn','Try again');r.onclick=openUnit;box.append(r);return}}
  memSession(key,cards)}
 function memSession(key,cards){const box=document.getElementById('mbox'),now=Date.now();
+ const status=c=>!c.last?'Unknown':c.box>=3?'Solid':c.box>=1?'Shaky':'Unknown';
+ const n={Solid:0,Shaky:0,Unknown:0};cards.forEach(c=>n[status(c)]++);
+ const over=cards.filter(c=>c.over>0&&c.box===0);
+ const map=el('div');map.style.cssText='display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin:.5rem 0 1rem';
+ [['Solid','#8fe39a','Know it'],['Shaky','#ffd866','Getting there'],['Unknown','#ff9f9f','Not learned yet']].forEach(([k,col,t])=>{const d=el('div');d.style.cssText='background:var(--card);border-radius:.8rem;padding:.7rem;border-left:6px solid '+col;d.append(el('b',null,n[k]+' '+k),el('small',null,t));map.append(d)});
+ const warn=over.length?el('p','why','You were sure of '+over.length+' card'+(over.length===1?'':'s')+' you then missed: '+over.slice(0,5).map(c=>c.t).join(', ')+'. Those need the most work.'):el('p','why','Your confidence matches what you actually know so far.');
  const due=cards.map((c,i)=>i).filter(i=>cards[i].due<=now).sort((a,b)=>cards[a].box-cards[b].box);
  const stat=el('p','why',due.length+' due now · '+cards.length+' cards in this unit');
- if(!due.length){const soon=Math.min(...cards.map(c=>c.due));box.replaceChildren(stat,el('p',null,'Nothing due right now. The next card comes back on '+fmtD(soon)+'.'));return}
+ if(!due.length){const soon=Math.min(...cards.map(c=>c.due));box.replaceChildren(map,warn,stat,el('p',null,'Nothing due right now. The next card comes back on '+fmtD(soon)+'.'));return}
  let qi=0,reviewed=0;const queue=due.slice();
- const draw=()=>{box.replaceChildren(stat);if(qi>=queue.length){box.append(el('p',null,'Session finished. Come back when the next cards are due.'));if(reviewed>=5)earn(1);return}
-  const i=queue[qi],c=cards[i];let shown=false;
+ const draw=()=>{box.replaceChildren(map,warn,stat);if(qi>=queue.length){box.append(el('p',null,'Session finished. Your map above has updated.'));if(reviewed>=5)earn(1);return}
+  const i=queue[qi],c=cards[i];let shown=false,conf=0;
   const meta=el('p','why','Last answered: '+fmtD(c.last)+' · Last right: '+fmtD(c.right));
   const face=el('div',null,c.t);face.style.cssText='font:700 1.15rem/1.45 "Bricolage Grotesque",sans-serif;padding:1.25rem;min-height:6rem;display:grid;place-items:center;text-align:center';
   const card=el('div');card.style.cssText='background:var(--card);border:2px solid var(--ink);border-radius:1.1rem;cursor:pointer;margin:1rem 0';card.append(face);
-  card.onclick=()=>{shown=!shown;face.textContent=shown?c.d:c.t;face.style.font=shown?'400 1rem/1.5 system-ui,sans-serif':'700 1.15rem/1.45 "Bricolage Grotesque",sans-serif'};
-  const row=el('div','chips');const miss=el('button','btn ghost','Missed it'),got=el('button','btn','Got it');
-  const answer=right=>{const t=Date.now();c.last=t;if(right){c.right=t;c.box=Math.min(c.box+1,4);c.due=t+MINT[c.box]*864e5}else{c.box=0;c.due=t;queue.push(i)}cards[i]=c;sv(key,cards);reviewed++;qi++;draw()};
-  miss.onclick=()=>answer(false);got.onclick=()=>answer(true);row.append(miss,got);
-  box.append(meta,card,row,el('p','why',(qi+1)+' of '+queue.length))};
+  const flip=()=>{shown=true;face.textContent=c.d;face.style.font='400 1rem/1.5 system-ui,sans-serif';ask.hidden=true;ans.hidden=false};
+  card.onclick=()=>{if(!shown)flip()};
+  const ask=el('div','chips');ask.append(el('p','why','How sure are you?'));
+  [['No idea',1],['Not sure',2],['I know it',3]].forEach(([t,v])=>{const b=el('button',v===3?'btn':'btn ghost',t);b.onclick=()=>{conf=v;flip()};ask.append(b)});
+  const ans=el('div','chips');ans.hidden=true;
+  const answer=right=>{const t=Date.now();c.last=t;c.conf=conf;if(right){c.right=t;c.box=Math.min(c.box+1,4);c.due=t+MINT[c.box]*864e5}else{if(conf===3)c.over=(c.over||0)+1;c.box=0;c.due=t;queue.push(i)}cards[i]=c;sv(key,cards);reviewed++;qi++;draw()};
+  const miss=el('button','btn ghost','Missed it'),got=el('button','btn','Got it');miss.onclick=()=>answer(false);got.onclick=()=>answer(true);ans.append(miss,got);
+  card.onclick=()=>{if(!shown)flip()};
+  box.replaceChildren(map,warn,stat,meta,card,ask,ans,el('p','why',(qi+1)+' of '+queue.length))};
  draw()}
 function showPrac(){const T=document.getElementById('ppickt'),B=document.getElementById('ppickb'),S3=document.getElementById('ppicks'),box=document.getElementById('pbox');
  const t=T.value,b=B.value,s=S3.value,key='m-rp-'+ltOf(t,b)+s,lab=(t==='ap'?'AP':TL[t]+' '+b)+' '+s;
@@ -696,6 +708,7 @@ function buildAvGrid(){const g=document.getElementById('avgrid');if(!g)return;co
   b.onmouseenter=()=>{b.style.transform='scale(1.08)'};b.onmouseleave=()=>{b.style.transform=''};
   b.onclick=()=>{try{localStorage.setItem('m-avatar',u)}catch(err){}const im2=document.getElementById('avimg');paintAvatar();if(window.schedulePush)window.schedulePush();toast('Character saved')};return b}))}
 buildAvGrid();
+(()=>{const st=document.createElement('style');st.textContent='body.authed #loginlink{display:none}';document.head.append(st)})();
 </script>
 </body>
 </html>
