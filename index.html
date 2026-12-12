@@ -228,7 +228,7 @@ select,input{transition:border-color .4s ease,box-shadow .4s ease,background-col
 <h1><span class="line">Revise less.</span><span class="line">Remember <span class="mark">more.<svg class="scrib" viewBox="0 0 300 120" preserveAspectRatio="none"><path pathLength="1000" vector-effect="non-scaling-stroke" d="M30 72C18 30 270 6 288 52c14 40-200 70-262 36C-2 70 70 26 170 26"/></svg></span></span></h1>
 <p class="lede">A calm, practical guide to preparing for AP, GCSE, IGCSE and A Level exams: how each is scored, what to practise, and a timer to keep you honest.</p>
 <a class="btn" href="#exams">Start revising →</a>
-<div id="cdown" style="margin-top:1.25rem;background:var(--card);border-radius:1rem;padding:1rem 1.2rem;max-width:24rem;box-shadow:0 10px 30px rgba(0,0,0,.12);border:1.5px solid var(--grid)"><b id="cdn">Set your exam date</b><div style="display:flex;gap:.5rem;margin-top:.5rem;flex-wrap:wrap"><input id="cdd" type="date" aria-label="Exam date" style="font:inherit;padding:.5rem;border-radius:.6rem;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);font-size:16px"><input id="cdl" type="text" maxlength="40" placeholder="Exam name (e.g. Biology Paper 1)" aria-label="Exam name" style="flex:1;min-width:10rem;font:inherit;padding:.5rem;border-radius:.6rem;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);font-size:16px"></div><p id="plan" style="margin:.8rem 0 0;color:var(--soft);font-size:.95rem;line-height:1.5"></p><button id="rem" class="btn ghost" style="margin-top:.7rem">Turn on reminders</button></div>
+<div id="cdown" style="margin-top:1.25rem;background:var(--card);border-radius:1rem;padding:1rem 1.2rem;max-width:24rem;box-shadow:0 10px 30px rgba(0,0,0,.12);border:1.5px solid var(--grid)"><b id="cdn">Set your exam date</b><div style="display:flex;gap:.5rem;margin-top:.5rem;flex-wrap:wrap"><input id="cdd" type="date" aria-label="Exam date" style="font:inherit;padding:.5rem;border-radius:.6rem;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);font-size:16px"><input id="cdl" type="text" maxlength="40" placeholder="Exam name (e.g. Biology Paper 1)" aria-label="Exam name" style="flex:1;min-width:10rem;font:inherit;padding:.5rem;border-radius:.6rem;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);font-size:16px"></div><p id="goal" style="margin:.8rem 0 0;font-weight:700;font-size:.95rem"></p><p id="plan" style="margin:.5rem 0 0;color:var(--soft);font-size:.95rem;line-height:1.5"></p><button id="rem" class="btn ghost" style="margin-top:.7rem">Turn on reminders</button></div>
 </header>
 <nav class="tiles" aria-label="Main areas">
 <a href="#subjects"><span class="ti">📚</span><b>Subjects</b><small>Curriculum, notes and quizzes</small></a>
@@ -317,6 +317,7 @@ select,input{transition:border-color .4s ease,box-shadow .4s ease,background-col
 <h2>My account</h2>
 <p style="margin:0;color:var(--soft)">Your progress follows your account on every device.</p>
 <div style="margin-top:1.25rem"><h3 style="margin:0 0 .6rem">Pick your character</h3><div style="display:flex;align-items:center;gap:1rem;margin-bottom:.9rem"><img id="avimg" alt="Your character" style="display:none;width:96px;height:96px;border-radius:50%;box-shadow:0 8px 22px rgba(0,0,0,.25)"><p class="why" style="margin:0">Tap a character to make it yours. It shows on your account and on every device you log in on.</p></div><div id="avgrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(4.5rem,1fr));gap:.6rem;max-width:40rem"></div></div>
+<div id="weekly" style="margin-top:1.25rem"></div>
 <div id="acct" style="margin-top:1.25rem"></div>
 <button class="btn ghost" id="lo">Sign out</button>
 </section>
@@ -452,7 +453,7 @@ try{await dl.save({filename:(course+' - '+u).replace(/[\\/:*?"<>|]/g,'')+'.pdf',
 function quiz(Q,L,id){const box=el('div','quiz');L.append(box);let n=0,sc=0,cmb=0;
 const step=()=>{box.replaceChildren();if(n==Q.length)return end();const q=Q[n];
 box.append(el('p','qn',`Question ${n+1} of ${Q.length}`),el('h4',null,q.q));
-q.options.forEach((o,j)=>{const b=el('button','opt',o);b.onclick=()=>{const os=box.querySelectorAll('.opt');os.forEach(x=>x.disabled=true);const ok=j==q.answer;recStat('a',ok);if(ok){sc++;cmb++}else cmb=0;b.animate(ok?[{transform:'scale(1)'},{transform:'scale(1.05)'},{transform:'scale(1)'}]:[{transform:'translateX(0)'},{transform:'translateX(-10px)'},{transform:'translateX(10px)'},{transform:'translateX(0)'}],{duration:380});b.classList.add(ok?'right':'wrong');os[q.answer].classList.add('right');box.append(el('p','why',q.why));if(cmb>1)box.append(el('p','win','🔥 '+cmb+' in a row!'));const nx=el('button','btn',n+1<Q.length?'Next question':'See score');nx.onclick=()=>{n++;step()};box.append(nx);nx.focus()};box.append(b)})};
+q.options.forEach((o,j)=>{const b=el('button','opt',o);b.onclick=()=>{const os=box.querySelectorAll('.opt');os.forEach(x=>x.disabled=true);const ok=j==q.answer;recStat('a',ok);if(!ok){const mm=ld('m-miss').filter(x=>x.k!=='quiz'||x.t!==q.q);mm.unshift({t:q.q,d:'Answer: '+q.options[q.answer]+'. '+q.why,k:'quiz',at:Date.now()});sv('m-miss',mm.slice(0,80));if(window.schedulePush)schedulePush()}if(ok){sc++;cmb++}else cmb=0;b.animate(ok?[{transform:'scale(1)'},{transform:'scale(1.05)'},{transform:'scale(1)'}]:[{transform:'translateX(0)'},{transform:'translateX(-10px)'},{transform:'translateX(10px)'},{transform:'translateX(0)'}],{duration:380});b.classList.add(ok?'right':'wrong');os[q.answer].classList.add('right');box.append(el('p','why',q.why));if(cmb>1)box.append(el('p','win','🔥 '+cmb+' in a row!'));const nx=el('button','btn',n+1<Q.length?'Next question':'See score');nx.onclick=()=>{n++;step()};box.append(nx);nx.focus()};box.append(b)})};
 const end=()=>{const p=Math.round(sc/Q.length*100);box.append(el('h4',null,`You scored ${p}%`));
 if(p>=70){recQuiz(id);praise('Well done! You scored '+p+'%');document.dispatchEvent(new CustomEvent('passed',{detail:id}));let w=[];try{w=JSON.parse(localStorage.getItem('m-won'))||[]}catch(e){}
 if(!w.includes(id)){w.push(id);try{localStorage.setItem('m-won',JSON.stringify(w))}catch(e){}earn(1);box.append(el('p','win','🪙 +1 coin earned!'));const c=document.getElementById('coins');c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');boom()}
@@ -531,7 +532,7 @@ function draw(){tt.textContent=`${String(Math.floor(left/60)).padStart(2,'0')}:$
 mins.onchange=()=>{if(!id)setTotal()};
 draw();
 go.onclick=()=>{if(id){clearInterval(id);id=null;go.textContent='Resume';return}
-if(left<=0)left=total;go.textContent='Pause';id=setInterval(()=>{left--;draw();if(left<=0){clearInterval(id);id=null;go.textContent='Start';left=total;document.getElementById('msg').textContent='Session done. +1 coin! Take a 5-minute break, then go again.';earn(1);boom();setTimeout(draw,1200)}},1000)};
+if(left<=0)left=total;go.textContent='Pause';id=setInterval(()=>{left--;draw();if(left<=0){clearInterval(id);id=null;go.textContent='Start';left=total;document.getElementById('msg').textContent='Session done. +1 coin! Take a 5-minute break, then go again.';earn(1);logDay('focus',Math.round(total/60));boom();setTimeout(draw,1200)}},1000)};
 document.getElementById('rs').onclick=()=>{clearInterval(id);id=null;setTotal()};
 </script>
 <button class="fab" id="fab" aria-expanded="false">💬 Ask <span id="tn">Bradley</span></button>
@@ -622,7 +623,7 @@ streamAI(`You are a strict, fair examiner for ${course}, unit "${u}". Mark each 
  mo.replaceChildren();mo.style.whiteSpace='normal';
  const head=el('p',null,'Score: '+got+'/'+tot+' ('+Math.round(got/tot*100)+'%)');head.style.cssText='font-weight:800;font-size:1.1rem';mo.append(head);
  rows.forEach(r=>{const p=el('p');p.style.cssText='margin:.5rem 0';p.append(el('b',null,'Q'+r.n+': '+r.aw+'/'+r.mx+' marks. '),document.createTextNode(r.fb));mo.append(p)});
- const c=Math.max(1,Math.round(got/tot*10));earn(c);praise('Paper marked: '+got+'/'+tot+' · +'+c+' coins');
+ const c=Math.max(1,Math.round(got/tot*10));earn(c);logDay('papers',1);praise('Paper marked: '+got+'/'+tot+' · +'+c+' coins');
  mk.textContent='Marked';mk.disabled=true;np.style.display='inline-block';
 }).catch(e=>{mo.textContent='The marking did not come back in a readable form. Press Mark my answers to try again.';mk.disabled=false;mk.textContent='Mark my answers'})};
 box.append(mk,np,mo);
@@ -673,9 +674,9 @@ document.addEventListener('DOMContentLoaded',()=>{const c=document.getElementByI
 const SB_URL='https://rwwwmygckhsjcvlolqqh.supabase.co',SB_KEY='sb_publishable_-d1EvwluGheMWeis9a8yow_o5kqk40E';
 (()=>{const m=document.getElementById('aum'),E=document.getElementById('aue'),P=document.getElementById('aup'),G=document.getElementById('aug'),S2=document.getElementById('aus'),R=document.getElementById('aur'),RC=document.getElementById('arc'),PC=document.getElementById('apc');let mode='in',rec=false;
 if(SB_URL.startsWith('YOUR_')||!window.supabase){m.textContent='Sign-in isn’t set up yet. Add your Supabase details at the top of the sign-in script.';G.disabled=true;return}
-const sb=supabase.createClient(SB_URL,SB_KEY);
-let pushT;window.schedulePush=()=>{clearTimeout(pushT);pushT=setTimeout(async()=>{const u=window.__uid;if(!u)return;const st=JSON.parse(localStorage.getItem('m-stats')||'{}');await sb.from('progress').upsert({user_id:u,data:Object.assign({},st,{avatar:localStorage.getItem('m-avatar')||'',extra:(window.collectExtra?collectExtra():{})}),updated_at:new Date().toISOString()})},1500)};
-async function pullStats(uid){try{const {data}=await sb.from('progress').select('data').eq('user_id',uid).maybeSingle();const a=getStats(),b=(data&&data.data)||{};const m={answered:Math.max(a.answered||0,b.answered||0),correct:Math.max(a.correct||0,b.correct||0),quizzes:[...new Set([...(a.quizzes||[]),...(b.quizzes||[])])],subs:[...new Set([...(a.subs||[]),...(b.subs||[])])]};localStorage.setItem('m-stats',JSON.stringify(m));const ex=b.extra||{};Object.keys(ex).forEach(k=>{if(localStorage.getItem(k)===null){try{localStorage.setItem(k,ex[k])}catch(e){}}});const av=b.avatar;if(av&&!localStorage.getItem('m-avatar')){try{localStorage.setItem('m-avatar',av)}catch(e){}}if(window.paintAvatar)paintAvatar();window.__uid=uid;window.schedulePush();if(window.renderAccount)renderAccount()}catch(e){}}
+const sb=supabase.createClient(SB_URL,SB_KEY);window.sbClient=sb;
+let pushT;window.schedulePush=()=>{clearTimeout(pushT);pushT=setTimeout(async()=>{const u=window.__uid;if(!u)return;const st=JSON.parse(localStorage.getItem('m-stats')||'{}');const payload=Object.assign({},st,{avatar:localStorage.getItem('m-avatar')||'',extra:(window.collectExtra?collectExtra():{})});const js=JSON.stringify(payload);if(js===window.__lastPush)return;window.__lastPush=js;await sb.from('progress').upsert({user_id:u,data:payload,updated_at:new Date().toISOString()})},1500)};
+async function pullStats(uid){try{const {data}=await sb.from('progress').select('data').eq('user_id',uid).maybeSingle();const a=getStats(),b=(data&&data.data)||{};const m={answered:Math.max(a.answered||0,b.answered||0),correct:Math.max(a.correct||0,b.correct||0),quizzes:[...new Set([...(a.quizzes||[]),...(b.quizzes||[])])],subs:[...new Set([...(a.subs||[]),...(b.subs||[])])]};localStorage.setItem('m-stats',JSON.stringify(m));const ex=b.extra||{};Object.keys(ex).forEach(k=>{const cur=localStorage.getItem(k);if(cur===null||/^m-(coins|earned)$/.test(k)){const v=/^m-(coins|earned)$/.test(k)?String(Math.max(+cur||0,+ex[k]||0)):ex[k];try{localStorage.setItem(k,v)}catch(e){}}});const av=b.avatar;if(av&&!localStorage.getItem('m-avatar')){try{localStorage.setItem('m-avatar',av)}catch(e){}}if(window.paintAvatar)paintAvatar();window.__uid=uid;window.schedulePush();if(window.renderAccount)renderAccount()}catch(e){}}
 const say=(t,bad)=>{m.textContent=t;m.style.color=bad?'var(--pen)':''};
 function setMode(x){mode=x;P.style.display=x==='reset'?'none':'';RC.style.display=x==='up'?'':'none';PC.style.display=x==='up'?'':'none';E.style.display=x==='new'?'none':'';P.autocomplete=x==='in'?'current-password':'new-password';
 G.textContent={in:'Log in',up:'Create account',reset:'Send reset link',new:'Save new password'}[x];S2.style.display=x==='new'?'none':'';S2.textContent=x==='in'?'New here? Create an account':'I already have an account';R.style.display=x==='in'?'':'none';
@@ -747,14 +748,15 @@ function memSession(key,cards){renderMiss();const box=document.getElementById('m
  inner.append(side(c.t,false),side(c.d,true));
  const card=el('div');card.style.cssText='perspective:1400px;margin:1.2rem 0;height:12rem;cursor:pointer';card.append(inner);
  const flip=()=>{shown=true;inner.style.transform='rotateY(180deg)';ask.hidden=true;ans.hidden=false};
- card.onclick=()=>{if(!shown)flip()};
+ card.setAttribute('role','button');card.tabIndex=0;card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!shown)flip()}};
+  card.onclick=()=>{if(!shown)flip()};
   const ask=el('div','chips');ask.append(el('p','why','How sure are you?'));
   [['No idea',1],['Not sure',2],['I know it',3]].forEach(([t,v])=>{const b=el('button',v===3?'btn':'btn ghost',t);b.onclick=()=>{conf=v;flip()};ask.append(b)});
   const ans=el('div','chips');ans.hidden=true;
-  const answer=right=>{const t=Date.now();c.last=t;c.conf=conf;if(right){c.right=t;c.box=Math.min(c.box+1,4);c.due=t+MINT[c.box]*864e5}else{if(conf===3)c.over=(c.over||0)+1;c.box=0;c.due=t;queue.push(i)}cards[i]=c;sv(key,cards);if(right){sv('m-miss',ld('m-miss').filter(x=>!(x.t===c.t&&x.k===key)))}else{const mm=ld('m-miss').filter(x=>!(x.t===c.t&&x.k===key));mm.unshift({t:c.t,d:c.d,k:key,at:t});sv('m-miss',mm)}if(window.schedulePush)schedulePush();reviewed++;qi++;draw()};
+  const answer=right=>{const t=Date.now();c.last=t;c.conf=conf;if(right){c.right=t;c.box=Math.min(c.box+1,4);c.due=t+MINT[c.box]*864e5}else{if(conf===3)c.over=(c.over||0)+1;c.box=0;c.due=t;queue.push(i)}logDay('cards',1);cards[i]=c;sv(key,cards);if(right){sv('m-miss',ld('m-miss').filter(x=>!(x.t===c.t&&x.k===key)))}else{const mm=ld('m-miss').filter(x=>!(x.t===c.t&&x.k===key));mm.unshift({t:c.t,d:c.d,k:key,at:t});sv('m-miss',mm)}if(window.schedulePush)schedulePush();reviewed++;qi++;draw()};
   const miss=el('button','btn ghost','Missed it'),got=el('button','btn','Got it');miss.onclick=()=>answer(false);got.onclick=()=>answer(true);ans.append(miss,got);
   card.onclick=()=>{if(!shown)flip()};
-  box.replaceChildren(pg,stat,meta,card,ask,ans,el('p','why',(qi+1)+' of '+queue.length))};
+  const rp=el('button','btn ghost','Report this card');rp.style.marginTop='.4rem';rp.onclick=()=>reportItem(c.t,c.d);box.replaceChildren(pg,stat,meta,card,ask,ans,rp,el('p','why',(qi+1)+' of '+queue.length))};
  draw()}
 function showPrac(){const T=document.getElementById('ppickt'),B=document.getElementById('ppickb'),S3=document.getElementById('ppicks'),box=document.getElementById('pbox');
  const t=T.value,b=B.value,s=S3.value,key='m-rp-'+ltOf(t,b)+s,lab=(t==='ap'?'AP':TL[t]+' '+b)+' '+s;
@@ -790,7 +792,7 @@ buildAvGrid();
 </script>
 
 <script>
-function collectExtra(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&(/^m-(mem-|rp-)/.test(k)||k==='m-miss'||k==='m-exam'))o[k]=localStorage.getItem(k)}return o}
+function collectExtra(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&(/^m-(mem-|rp-)/.test(k)||/^m-(miss|exam|log|coins|earned|stk|freeze|double|mint|coral|sky|theme|badge|won)$/.test(k)))o[k]=localStorage.getItem(k)}return o}
 window.collectExtra=collectExtra;
 function renderMiss(){const box=document.getElementById('mmiss');if(!box)return;const mm=ld('m-miss');box.replaceChildren();
  const f=el('details','fold');const sm=el('summary',null,'Mistakes to review'+(mm.length?' ('+mm.length+')':''));f.append(sm);
@@ -832,6 +834,32 @@ function remindCheck(){try{if(!('Notification' in window)||Notification.permissi
 document.getElementById('rem').onclick=()=>{if(!('Notification' in window)){toast('Reminders do not work in this browser. On iPhone or iPad, add Margin to your Home Screen first.');return}
  Notification.requestPermission().then(p=>{toast(p==='granted'?'Reminders are on':'Reminders are off. You can allow them in your settings.');paintRem();remindCheck()}).catch(()=>toast('Reminders could not be turned on.'))};
 paintCountdown();paintRem();remindCheck();setInterval(remindCheck,30*60*1000);
+</script>
+
+<script>
+function getLog(){try{return JSON.parse(localStorage.getItem('m-log'))||{}}catch(e){return{}}}
+function logDay(field,n){const d=new Date().toISOString().slice(0,10);const L=getLog();L[d]=L[d]||{cards:0,papers:0,focus:0};L[d][field]=(L[d][field]||0)+n;try{localStorage.setItem('m-log',JSON.stringify(L))}catch(e){}paintWeekly();paintGoal();if(window.schedulePush)schedulePush()}
+window.logDay=logDay;
+function paintGoal(){const g=document.getElementById('goal');if(!g)return;const today=getLog()[new Date().toISOString().slice(0,10)]||{cards:0};const st=+localStorage.getItem('m-stk')||0;g.textContent='Goal: '+Math.min(today.cards,20)+'/20 cards today · 🔥 '+st+'-day streak'}
+function paintWeekly(){const box=document.getElementById('weekly');if(!box)return;const L=getLog();const days=Object.keys(L).sort();
+ const sum=(keys,f)=>keys.reduce((a,k)=>a+((L[k]||{})[f]||0),0);
+ const wk=days.filter(k=>Date.now()-new Date(k+'T00:00:00').getTime()<7*864e5);
+ const all={cards:sum(days,'cards'),papers:sum(days,'papers'),focus:sum(days,'focus')};
+ const badges=[['First card',all.cards>=1],['100 cards',all.cards>=100],['First paper',all.papers>=1],['Five papers',all.papers>=5],['First focus session',all.focus>=1],['Ten focus hours',all.focus>=600]];
+ box.replaceChildren();
+ const stats=el('div');stats.style.cssText='display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem;margin-bottom:1rem';
+ [['Cards this week',sum(wk,'cards')],['Papers this week',sum(wk,'papers')],['Focus minutes this week',sum(wk,'focus')]].forEach(([t,v])=>{const d=el('div');d.style.cssText='background:var(--card);border-radius:1rem;padding:1rem;box-shadow:0 10px 26px rgba(20,30,60,.08)';d.append(el('b',null,String(v)),el('small',null,t));stats.append(d)});
+ box.append(el('h3',null,'This week'),stats,el('h3',null,'Badges'));
+ const row=el('div');row.style.cssText='display:flex;flex-wrap:wrap;gap:.5rem';
+ badges.forEach(([t,ok])=>{const b=el('span',null,(ok?'🏅 ':'🔒 ')+t);b.style.cssText='padding:.5rem .9rem;border-radius:999px;font-weight:600;font-size:.9rem;background:'+(ok?'#f6c945':'var(--card)')+';color:var(--ink);opacity:'+(ok?1:.6)+';box-shadow:0 4px 12px rgba(20,30,60,.08)';row.append(b)});box.append(row)}
+// Report a wrong card or answer, saved for the team to review
+async function reportItem(item,detail){if(!window.__uid||!window.sbClient){toast('Log in to send a report.');return}
+ try{const {error}=await window.sbClient.from('reports').insert({user_id:window.__uid,item:String(item).slice(0,300),detail:String(detail||'').slice(0,800)});toast(error?'Could not send the report. Try again.':'Thanks. The report has been sent.')}catch(e){toast('Could not send the report.')}}
+window.reportItem=reportItem;
+// Save changes regularly so nothing is lost if the page closes
+setInterval(()=>{if(window.__uid&&window.schedulePush)schedulePush()},20000);
+paintGoal();paintWeekly();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>
 </body>
 </html>
