@@ -779,30 +779,50 @@ document.getElementById('mu').onchange=openUnit;
 
 <script>
 const AVATARS=[
-{bg:'#ffd6a5',skin:'#f5c6a0',hair:'#3b2a20',style:'short',shirt:'#4a7dff',acc:'none'},
-{bg:'#bde0fe',skin:'#8d5b3d',hair:'#1d1a1a',style:'curly',shirt:'#ff6b6b',acc:'glasses'},
-{bg:'#caffbf',skin:'#ffdbb4',hair:'#e0a526',style:'long',shirt:'#8e6cf0',acc:'none'},
-{bg:'#ffadad',skin:'#f0c09a',hair:'#5a2e1c',style:'bun',shirt:'#2ec4b6',acc:'glasses'},
-{bg:'#fdffb6',skin:'#a86b45',hair:'#111111',style:'spiky',shirt:'#ff9f1c',acc:'headphones'},
-{bg:'#9bf6ff',skin:'#f8d2b0',hair:'#ff7eb6',style:'long',shirt:'#22324F',acc:'bow'},
-{bg:'#e0c3fc',skin:'#e8b48c',hair:'#6b4226',style:'short',shirt:'#f6c945',acc:'cap'},
-{bg:'#d0f4de',skin:'#7a4a2b',hair:'#0d0d0d',style:'short',shirt:'#e0475b',acc:'headphones'},
-{bg:'#ffe5ec',skin:'#ffe0c2',hair:'#8a5cf6',style:'curly',shirt:'#22324F',acc:'none'},
-{bg:'#cfe8ff',skin:'#c68e62',hair:'#2a1d12',style:'long',shirt:'#3dbb6e',acc:'cap'},
-{bg:'#fff1b8',skin:'#fbe0c4',hair:'#c8553d',style:'spiky',shirt:'#5c7cfa',acc:'glasses'},
-{bg:'#d9f0ff',skin:'#b97a50',hair:'#333333',style:'bun',shirt:'#ff8fab',acc:'bow'}];
-function charSvg(c){const h=c.hair,sk=c.skin;
+{animal:'fox',bg:'#ffd6a5',skin:'#f08a3c',hair:'#ffffff',shirt:'#4a7dff',acc:'none'},
+{animal:'panda',bg:'#bde0fe',skin:'#ffffff',hair:'#222222',shirt:'#ff6b6b',acc:'glasses'},
+{animal:'frog',bg:'#caffbf',skin:'#7bd389',hair:'#2e7d32',shirt:'#8e6cf0',acc:'none'},
+{animal:'lion',bg:'#fdffb6',skin:'#f6c36b',hair:'#c8832a',shirt:'#2ec4b6',acc:'cap'},
+{animal:'bunny',bg:'#ffadad',skin:'#f3e3d3',hair:'#ffb3c6',shirt:'#ff9f1c',acc:'bow'},
+{animal:'cat',bg:'#e0c3fc',skin:'#9e9e9e',hair:'#ffb3c6',shirt:'#22324F',acc:'headphones'},
+{animal:'bear',bg:'#d0f4de',skin:'#a0683c',hair:'#6b4226',shirt:'#e0475b',acc:'none'},
+{animal:'owl',bg:'#cfe8ff',skin:'#9b6b43',hair:'#8a5cf6',shirt:'#f6c945',acc:'glasses'},
+{animal:'monkey',bg:'#fff1b8',skin:'#8d5b3d',hair:'#ffc9a3',shirt:'#3dbb6e',acc:'none'},
+{animal:'dog',bg:'#9bf6ff',skin:'#f2d7a6',hair:'#8b5a2b',shirt:'#ff8fab',acc:'bow'},
+{animal:'tiger',bg:'#ffe5ec',skin:'#f5a524',hair:'#2a1d12',shirt:'#5c7cfa',acc:'cap'},
+{animal:'koala',bg:'#d9f0ff',skin:'#b7b9bd',hair:'#4b4f57',shirt:'#22324F',acc:'headphones'}];
+function accSvg(k){const acc={glasses:`<g fill="none" stroke="#22324F" stroke-width="2"><circle cx="41" cy="46" r="7"/><circle cx="59" cy="46" r="7"/><path d="M48 46 Q50 44 52 46"/></g>`,
+  cap:`<polygon points="24,25 50,14 76,25 50,36" fill="#22324F"/><path d="M70 27 L72 41" stroke="#f6c945" stroke-width="2"/><circle cx="72" cy="42" r="2.4" fill="#f6c945"/>`,
+  headphones:`<path d="M26 46 Q26 20 50 20 Q74 20 74 46" fill="none" stroke="#22324F" stroke-width="4"/><rect x="21" y="42" width="9" height="15" rx="4" fill="#22324F"/><rect x="70" y="42" width="9" height="15" rx="4" fill="#22324F"/>`,
+  bow:`<path d="M62 22 L72 16 L72 28 Z M62 22 L52 16 L52 28 Z" fill="#ff6b9a"/><circle cx="62" cy="22" r="2.5" fill="#d6336c"/>`,
+  none:''}[k]; return acc}
+function animalSvg(c){const f=c.skin,a=c.hair,k='#22324F';const acc=accSvg(c.acc);const white=c.animal==='panda';const head=white?'#ffffff':f;
+ const P={
+ fox:{ears:`<path d="M24 42 L28 12 L46 30Z M76 42 L72 12 L54 30Z" fill="${f}"/><path d="M30 34 L31 22 L40 30Z M70 34 L69 22 L60 30Z" fill="#fff"/>`,muz:`<ellipse cx="50" cy="58" rx="14" ry="10" fill="#fff"/>`,nose:`<ellipse cx="50" cy="53" rx="3.6" ry="2.7" fill="${k}"/>`},
+ panda:{ears:`<circle cx="26" cy="28" r="10" fill="${k}"/><circle cx="74" cy="28" r="10" fill="${k}"/>`,muz:`<ellipse cx="38" cy="45" rx="8" ry="10" fill="${k}" transform="rotate(-20 38 45)"/><ellipse cx="62" cy="45" rx="8" ry="10" fill="${k}" transform="rotate(20 62 45)"/><ellipse cx="50" cy="62" rx="10" ry="7" fill="#fff"/>`,nose:`<ellipse cx="50" cy="58" rx="4" ry="3" fill="${k}"/>`},
+ frog:{ears:`<circle cx="33" cy="30" r="13" fill="${f}"/><circle cx="67" cy="30" r="13" fill="${f}"/><circle cx="33" cy="28" r="8" fill="#fff"/><circle cx="67" cy="28" r="8" fill="#fff"/><circle cx="34" cy="29" r="4" fill="${k}"/><circle cx="66" cy="29" r="4" fill="${k}"/>`,muz:'',nose:`<circle cx="44" cy="52" r="1.6" fill="${k}"/><circle cx="56" cy="52" r="1.6" fill="${k}"/>`,mouth:'M34 60 Q50 74 66 60',noEyes:true},
+ lion:{ears:`<circle cx="50" cy="46" r="36" fill="${a}"/><circle cx="24" cy="30" r="7" fill="${f}"/><circle cx="76" cy="30" r="7" fill="${f}"/>`,muz:`<ellipse cx="50" cy="60" rx="12" ry="8" fill="#fff" opacity=".7"/>`,nose:`<path d="M46 54 L54 54 L50 58Z" fill="${k}"/>`},
+ bunny:{ears:`<ellipse cx="38" cy="16" rx="7" ry="18" fill="${f}"/><ellipse cx="62" cy="16" rx="7" ry="18" fill="${f}"/><ellipse cx="38" cy="17" rx="3.5" ry="12" fill="#ffb3c6"/><ellipse cx="62" cy="17" rx="3.5" ry="12" fill="#ffb3c6"/>`,muz:`<ellipse cx="50" cy="58" rx="8" ry="5" fill="#fff" opacity=".8"/>`,nose:`<ellipse cx="50" cy="53" rx="3" ry="2.2" fill="#ff7aa2"/>`},
+ cat:{ears:`<path d="M26 42 L28 16 L46 30Z M74 42 L72 16 L54 30Z" fill="${f}"/><path d="M31 34 L32 23 L40 31Z M69 34 L68 23 L60 31Z" fill="#ffb3c6"/>`,muz:`<ellipse cx="50" cy="58" rx="9" ry="6" fill="#fff" opacity=".7"/>`,nose:`<path d="M46 52 L54 52 L50 56Z" fill="#ff7aa2"/>`,whisk:true},
+ bear:{ears:`<circle cx="28" cy="28" r="11" fill="${f}"/><circle cx="72" cy="28" r="11" fill="${f}"/><circle cx="28" cy="28" r="5.5" fill="${a}" opacity=".6"/><circle cx="72" cy="28" r="5.5" fill="${a}" opacity=".6"/>`,muz:`<ellipse cx="50" cy="58" rx="13" ry="10" fill="${a}" opacity=".45"/>`,nose:`<ellipse cx="50" cy="53" rx="4.2" ry="3" fill="${k}"/>`},
+ koala:{ears:`<circle cx="24" cy="32" r="14" fill="${f}"/><circle cx="76" cy="32" r="14" fill="${f}"/><circle cx="24" cy="32" r="8" fill="${a}" opacity=".6"/><circle cx="76" cy="32" r="8" fill="${a}" opacity=".6"/>`,muz:`<ellipse cx="50" cy="60" rx="14" ry="10" fill="#fff" opacity=".85"/>`,nose:`<ellipse cx="50" cy="52" rx="5" ry="3.6" fill="${k}"/>`},
+ owl:{ears:`<path d="M30 30 L28 14 L42 24Z M70 30 L72 14 L58 24Z" fill="${a}"/>`,muz:`<path d="M44 53 L56 53 L50 62Z" fill="#ffb84d"/>`,nose:'',bigEyes:true},
+ monkey:{ears:`<circle cx="25" cy="46" r="10" fill="${f}"/><circle cx="75" cy="46" r="10" fill="${f}"/><circle cx="25" cy="46" r="5.5" fill="${a}"/><circle cx="75" cy="46" r="5.5" fill="${a}"/>`,muz:`<ellipse cx="50" cy="60" rx="13" ry="10" fill="${a}"/>`,nose:`<ellipse cx="50" cy="55" rx="3.2" ry="2.2" fill="${k}"/>`},
+ dog:{ears:`<ellipse cx="24" cy="50" rx="9" ry="17" fill="${a}" transform="rotate(12 24 50)"/><ellipse cx="76" cy="50" rx="9" ry="17" fill="${a}" transform="rotate(-12 76 50)"/>`,muz:`<ellipse cx="50" cy="60" rx="13" ry="10" fill="#fff"/>`,nose:`<ellipse cx="50" cy="54" rx="4.4" ry="3.2" fill="${k}"/>`},
+ tiger:{ears:`<circle cx="28" cy="28" r="10" fill="${f}"/><circle cx="72" cy="28" r="10" fill="${f}"/>`,muz:`<ellipse cx="50" cy="60" rx="13" ry="9" fill="#fff"/><path d="M50 24 L50 35 M42 26 L44 35 M58 26 L56 35" stroke="${a}" stroke-width="3" stroke-linecap="round"/>`,nose:`<ellipse cx="50" cy="54" rx="3.6" ry="2.6" fill="#ff7aa2"/>`}
+ }[c.animal]||{ears:'',muz:'',nose:''};
+ const eyes=P.bigEyes?`<circle cx="40" cy="44" r="9" fill="#fff"/><circle cx="60" cy="44" r="9" fill="#fff"/><circle cx="40" cy="45" r="4.6" fill="${k}"/><circle cx="60" cy="45" r="4.6" fill="${k}"/>`:P.noEyes?'':`<ellipse cx="40" cy="45" rx="4.6" ry="5.4" fill="#fff"/><ellipse cx="60" cy="45" rx="4.6" ry="5.4" fill="#fff"/><circle cx="41" cy="46" r="2.8" fill="${k}"/><circle cx="61" cy="46" r="2.8" fill="${k}"/><circle cx="42" cy="44.5" r="1" fill="#fff"/><circle cx="62" cy="44.5" r="1" fill="#fff"/>`;
+ const whisk=P.whisk?`<g stroke="${k}" stroke-width="1.2" stroke-linecap="round"><path d="M26 56 L12 53 M26 60 L12 62 M74 56 L88 53 M74 60 L88 62"/></g>`:'';
+ const mouth=`<path d="${P.mouth||'M42 62 Q50 68 58 62'}" fill="none" stroke="${k}" stroke-width="2.4" stroke-linecap="round"/>`;
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="${c.bg}"/><path d="M18 100 Q20 74 50 72 Q80 74 82 100 Z" fill="${c.shirt}"/>${P.ears}<ellipse cx="50" cy="46" rx="24" ry="22" fill="${head}"/>${P.muz}${P.nose}${eyes}${whisk}<circle cx="34" cy="56" r="3.5" fill="#ff8fa3" opacity=".4"/><circle cx="66" cy="56" r="3.5" fill="#ff8fa3" opacity=".4"/>${mouth}${acc}</svg>`}
+function charSvg(c){if(c.animal)return animalSvg(c);const h=c.hair,sk=c.skin;
  const back=c.style==='long'?`<rect x="29" y="26" width="42" height="52" rx="20" fill="${h}"/>`:'';
  const top={short:`<path d="M27 42 Q24 16 50 16 Q76 16 73 42 Q68 27 50 28 Q32 27 27 42Z" fill="${h}"/>`,
   long:`<path d="M27 42 Q24 16 50 16 Q76 16 73 42 Q66 27 50 28 Q34 27 27 42Z" fill="${h}"/>`,
   bun:`<circle cx="50" cy="13" r="10" fill="${h}"/><path d="M27 42 Q24 18 50 18 Q76 18 73 42 Q68 28 50 29 Q32 28 27 42Z" fill="${h}"/>`,
   curly:`<g fill="${h}"><circle cx="30" cy="34" r="9"/><circle cx="37" cy="23" r="10"/><circle cx="50" cy="19" r="10"/><circle cx="63" cy="23" r="10"/><circle cx="70" cy="34" r="9"/></g><path d="M27 40 Q40 26 50 27 Q62 26 73 40 Q60 32 50 33 Q38 32 27 40Z" fill="${h}"/>`,
   spiky:`<path d="M27 40 L28 18 L38 28 L44 12 L50 26 L56 12 L62 28 L72 18 L73 40 Q60 27 50 28 Q40 27 27 40Z" fill="${h}"/>`}[c.style];
- const acc={glasses:`<g fill="none" stroke="#22324F" stroke-width="2"><circle cx="41" cy="46" r="7"/><circle cx="59" cy="46" r="7"/><path d="M48 46 Q50 44 52 46"/></g>`,
-  cap:`<polygon points="24,25 50,14 76,25 50,36" fill="#22324F"/><path d="M70 27 L72 41" stroke="#f6c945" stroke-width="2"/><circle cx="72" cy="42" r="2.4" fill="#f6c945"/>`,
-  headphones:`<path d="M26 46 Q26 20 50 20 Q74 20 74 46" fill="none" stroke="#22324F" stroke-width="4"/><rect x="21" y="42" width="9" height="15" rx="4" fill="#22324F"/><rect x="70" y="42" width="9" height="15" rx="4" fill="#22324F"/>`,
-  bow:`<path d="M62 22 L72 16 L72 28 Z M62 22 L52 16 L52 28 Z" fill="#ff6b9a"/><circle cx="62" cy="22" r="2.5" fill="#d6336c"/>`,
-  none:''}[c.acc];
+ const acc=accSvg(c.acc);
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="${c.bg}"/><path d="M18 100 Q20 72 50 70 Q80 72 82 100 Z" fill="${c.shirt}"/><rect x="44" y="60" width="12" height="14" fill="${sk}"/>${back}<ellipse cx="50" cy="45" rx="22" ry="24" fill="${sk}"/><circle cx="28" cy="47" r="5" fill="${sk}"/><circle cx="72" cy="47" r="5" fill="${sk}"/>${top}<ellipse cx="41" cy="46" rx="4.6" ry="5.6" fill="#fff"/><ellipse cx="59" cy="46" rx="4.6" ry="5.6" fill="#fff"/><circle cx="42" cy="47" r="2.8" fill="#22324F"/><circle cx="60" cy="47" r="2.8" fill="#22324F"/><circle cx="43" cy="45.5" r="1" fill="#fff"/><circle cx="61" cy="45.5" r="1" fill="#fff"/><circle cx="37" cy="56" r="3.5" fill="#ff8fa3" opacity=".45"/><circle cx="63" cy="56" r="3.5" fill="#ff8fa3" opacity=".45"/><path d="M44 58 Q50 64 56 58" fill="none" stroke="#22324F" stroke-width="2.4" stroke-linecap="round"/>${acc}</svg>`}
 function avSvg(c){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(charSvg(c))}
 function paintAvatar(){const a=localStorage.getItem('m-avatar')||'';['avimg','navav'].forEach(id=>{const im=document.getElementById(id);if(im){im.src=a;im.style.display=a?'inline-block':'none'}});buildAvGrid()}
@@ -890,6 +910,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.s
 
 <script>
 const PAL={skin:['#f5c6a0','#ffdbb4','#f0c09a','#c68e62','#8d5b3d','#7a4a2b'],hair:['#3b2a20','#1d1a1a','#e0a526','#5a2e1c','#ff7eb6','#8a5cf6','#c8553d','#ffffff'],shirt:['#4a7dff','#ff6b6b','#8e6cf0','#2ec4b6','#ff9f1c','#f6c945','#3dbb6e','#22324F'],bg:['#ffd6a5','#bde0fe','#caffbf','#ffadad','#fdffb6','#9bf6ff','#e0c3fc','#cfe8ff']};
+const ANIMALS=[['fox','Fox'],['panda','Panda'],['frog','Frog'],['lion','Lion'],['bunny','Bunny'],['cat','Cat'],['bear','Bear'],['owl','Owl'],['monkey','Monkey'],['dog','Dog'],['tiger','Tiger'],['koala','Koala']];
 const STYLES=[['short','Short'],['long','Long'],['curly','Curly'],['bun','Bun'],['spiky','Spiky']];
 const ACCS=[['none','None'],['glasses','Glasses'],['cap','Graduation cap'],['headphones','Headphones'],['bow','Bow']];
 function curChar(){try{const c=JSON.parse(localStorage.getItem('m-char'));if(c&&c.skin)return c}catch(e){}return AVATARS[0]}
@@ -905,7 +926,7 @@ function pickRow(label,key,list,isColour){const wrap=document.createElement('div
 function paintCustom(){const box=document.getElementById('custom');if(!box)return;const c=curChar();box.replaceChildren();
  const card=document.createElement('div');card.style.cssText='background:var(--card);border-radius:1.2rem;padding:1.4rem;box-shadow:0 14px 36px rgba(20,30,60,.1);display:grid;grid-template-columns:minmax(8rem,11rem) 1fr;gap:1.6rem;align-items:start;max-width:46rem';
  const prev=document.createElement('div');prev.style.cssText='text-align:center';const im=document.createElement('img');im.src=avSvg(c);im.alt='Your character';im.style.cssText='width:100%;max-width:11rem;transition:transform .5s cubic-bezier(.2,.8,.2,1)';prev.append(im);
- const ctrls=document.createElement('div');ctrls.append(pickRow('Background','bg',PAL.bg,true),pickRow('Skin','skin',PAL.skin,true),pickRow('Hair style','style',STYLES,false),pickRow('Hair colour','hair',PAL.hair,true),pickRow('Shirt','shirt',PAL.shirt,true),pickRow('Accessory','acc',ACCS,false));
+ const ctrls=document.createElement('div');ctrls.append(pickRow('Background','bg',PAL.bg,true),pickRow('Animal','animal',ANIMALS,false));if(c.animal){ctrls.append(pickRow('Fur colour','skin',PAL.skin,true),pickRow('Accent colour','hair',PAL.hair,true))}else{ctrls.append(pickRow('Skin','skin',PAL.skin,true),pickRow('Hair style','style',STYLES,false),pickRow('Hair colour','hair',PAL.hair,true))}ctrls.append(pickRow('Shirt','shirt',PAL.shirt,true),pickRow('Accessory','acc',ACCS,false));
  card.append(prev,ctrls);box.append(card)}
 paintCustom();
 </script>
