@@ -316,8 +316,7 @@ select,input{transition:border-color .4s ease,box-shadow .4s ease,background-col
 <style>.acct-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.75rem;max-width:44rem}.acct-card{background:var(--card);border-radius:.8rem;padding:1rem;box-shadow:inset 0 0 0 1px var(--grid)}.acct-card small{display:block;color:var(--soft)}.acct-card b{display:block;font:800 1.4rem "Bricolage Grotesque",sans-serif;margin-top:.25rem;overflow-wrap:anywhere}</style>
 <h2>My account</h2>
 <p style="margin:0;color:var(--soft)">Your progress follows your account on every device.</p>
-<div style="margin-top:1.25rem"><h3 style="margin:0 0 .6rem">Your character</h3><div style="display:flex;align-items:center;gap:1rem;margin-bottom:.9rem"><img id="avimg" alt="Your character" style="display:none;width:96px;height:96px;border-radius:50%;box-shadow:0 8px 22px rgba(0,0,0,.25)"><p class="why" style="margin:0">Tap a character to make it yours. It shows on your account and on every device you log in on.</p></div><div id="avgrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(4.5rem,1fr));gap:.6rem;max-width:40rem"></div></div>
-<div id="custom" style="margin-top:1rem"></div>
+<div style="margin-top:1.25rem"><h3 style="margin:0 0 .6rem">Pick your character</h3><div style="display:flex;align-items:center;gap:1rem;margin-bottom:.9rem"><img id="avimg" alt="Your character" style="display:none;width:96px;height:96px;border-radius:50%;box-shadow:0 8px 22px rgba(0,0,0,.25)"><p class="why" style="margin:0">Tap a character to make it yours. It shows on your account and on every device you log in on.</p></div><div id="avgrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(4.5rem,1fr));gap:.6rem;max-width:40rem"></div></div>
 <div id="weekly" style="margin-top:1.25rem"></div>
 <div id="acct" style="margin-top:1.25rem"></div>
 <button class="btn ghost" id="lo">Sign out</button>
@@ -778,19 +777,7 @@ document.getElementById('mu').onchange=openUnit;
 </script>
 
 <script>
-const AVATARS=[
-{animal:'fox',bg:'#ffd6a5',skin:'#f08a3c',hair:'#ffffff',shirt:'#4a7dff',acc:'none'},
-{animal:'panda',bg:'#bde0fe',skin:'#ffffff',hair:'#222222',shirt:'#ff6b6b',acc:'glasses'},
-{animal:'frog',bg:'#caffbf',skin:'#7bd389',hair:'#2e7d32',shirt:'#8e6cf0',acc:'none'},
-{animal:'lion',bg:'#fdffb6',skin:'#f6c36b',hair:'#c8832a',shirt:'#2ec4b6',acc:'cap'},
-{animal:'bunny',bg:'#ffadad',skin:'#f3e3d3',hair:'#ffb3c6',shirt:'#ff9f1c',acc:'bow'},
-{animal:'cat',bg:'#e0c3fc',skin:'#9e9e9e',hair:'#ffb3c6',shirt:'#22324F',acc:'headphones'},
-{animal:'bear',bg:'#d0f4de',skin:'#a0683c',hair:'#6b4226',shirt:'#e0475b',acc:'none'},
-{animal:'owl',bg:'#cfe8ff',skin:'#9b6b43',hair:'#8a5cf6',shirt:'#f6c945',acc:'glasses'},
-{animal:'monkey',bg:'#fff1b8',skin:'#8d5b3d',hair:'#ffc9a3',shirt:'#3dbb6e',acc:'none'},
-{animal:'dog',bg:'#9bf6ff',skin:'#f2d7a6',hair:'#8b5a2b',shirt:'#ff8fab',acc:'bow'},
-{animal:'tiger',bg:'#ffe5ec',skin:'#f5a524',hair:'#2a1d12',shirt:'#5c7cfa',acc:'cap'},
-{animal:'koala',bg:'#d9f0ff',skin:'#b7b9bd',hair:'#4b4f57',shirt:'#22324F',acc:'headphones'}];
+const AVATARS=[['🦊','#ffb36b'],['🐼','#a9d8ff'],['🐸','#9be8a6'],['🦁','#ffd866'],['🐯','#ffbf5e'],['🐵','#d4a97f'],['🐨','#cfd8e3'],['🐙','#d9b0ff'],['🦄','#ffc2ea'],['🐧','#93dcef'],['🐰','#ffd6e0'],['🐶','#f3dfb8'],['🐲','#84e6b8'],['🦖','#bfeaa0'],['🚀','#8fb0ff'],['🎓','#f6c945']];
 function accSvg(k){const acc={glasses:`<g fill="none" stroke="#22324F" stroke-width="2"><circle cx="41" cy="46" r="7"/><circle cx="59" cy="46" r="7"/><path d="M48 46 Q50 44 52 46"/></g>`,
   cap:`<polygon points="24,25 50,14 76,25 50,36" fill="#22324F"/><path d="M70 27 L72 41" stroke="#f6c945" stroke-width="2"/><circle cx="72" cy="42" r="2.4" fill="#f6c945"/>`,
   headphones:`<path d="M26 46 Q26 20 50 20 Q74 20 74 46" fill="none" stroke="#22324F" stroke-width="4"/><rect x="21" y="42" width="9" height="15" rx="4" fill="#22324F"/><rect x="70" y="42" width="9" height="15" rx="4" fill="#22324F"/>`,
@@ -824,15 +811,15 @@ function charSvg(c){if(c.animal)return animalSvg(c);const h=c.hair,sk=c.skin;
   spiky:`<path d="M27 40 L28 18 L38 28 L44 12 L50 26 L56 12 L62 28 L72 18 L73 40 Q60 27 50 28 Q40 27 27 40Z" fill="${h}"/>`}[c.style];
  const acc=accSvg(c.acc);
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="${c.bg}"/><path d="M18 100 Q20 72 50 70 Q80 72 82 100 Z" fill="${c.shirt}"/><rect x="44" y="60" width="12" height="14" fill="${sk}"/>${back}<ellipse cx="50" cy="45" rx="22" ry="24" fill="${sk}"/><circle cx="28" cy="47" r="5" fill="${sk}"/><circle cx="72" cy="47" r="5" fill="${sk}"/>${top}<ellipse cx="41" cy="46" rx="4.6" ry="5.6" fill="#fff"/><ellipse cx="59" cy="46" rx="4.6" ry="5.6" fill="#fff"/><circle cx="42" cy="47" r="2.8" fill="#22324F"/><circle cx="60" cy="47" r="2.8" fill="#22324F"/><circle cx="43" cy="45.5" r="1" fill="#fff"/><circle cx="61" cy="45.5" r="1" fill="#fff"/><circle cx="37" cy="56" r="3.5" fill="#ff8fa3" opacity=".45"/><circle cx="63" cy="56" r="3.5" fill="#ff8fa3" opacity=".45"/><path d="M44 58 Q50 64 56 58" fill="none" stroke="#22324F" stroke-width="2.4" stroke-linecap="round"/>${acc}</svg>`}
-function avSvg(c){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(charSvg(c))}
+function avSvg(e,c){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="'+c+'"/><text x="50" y="54" font-size="56" text-anchor="middle" dominant-baseline="central" font-family="Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif">'+e+'</text></svg>')}
 function paintAvatar(){const a=localStorage.getItem('m-avatar')||'';['avimg','navav'].forEach(id=>{const im=document.getElementById(id);if(im){im.src=a;im.style.display=a?'inline-block':'none'}});buildAvGrid()}
 window.paintAvatar=paintAvatar;
 function buildAvGrid(){const g=document.getElementById('avgrid');if(!g)return;const cur=localStorage.getItem('m-avatar')||'';
- g.replaceChildren(...AVATARS.map(cfg=>{const u=avSvg(cfg);const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Pick this character');
+ g.replaceChildren(...AVATARS.map(([e,c])=>{const u=avSvg(e,c);const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Pick this character');
   b.style.cssText='border:none;background:none;padding:0;cursor:pointer;border-radius:50%;outline:'+(u===cur?'3px solid #f6c945':'2px solid transparent')+';outline-offset:3px;transition:transform .15s';
   const im=document.createElement('img');im.src=u;im.alt='';im.style.cssText='width:4.2rem;height:4.2rem;display:block';b.append(im);
   b.onmouseenter=()=>{b.style.transform='scale(1.08)'};b.onmouseleave=()=>{b.style.transform=''};
-  b.onclick=()=>{saveChar(cfg);toast('Character saved');return;const im2=document.getElementById('avimg');paintAvatar();if(window.schedulePush)window.schedulePush();toast('Character saved')};return b}))}
+  b.onclick=()=>{try{localStorage.setItem('m-avatar',u)}catch(err){}const im2=document.getElementById('avimg');paintAvatar();if(window.schedulePush)window.schedulePush();toast('Character saved')};return b}))}
 buildAvGrid();
 (()=>{const st=document.createElement('style');st.textContent='body.authed #loginlink{display:none}';document.head.append(st)})();
 </script>
