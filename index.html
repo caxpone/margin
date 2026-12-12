@@ -177,9 +177,42 @@ button,.btn,.sb,.chips button,.chips select{min-height:44px}
  .timer{padding:1.25rem;gap:1.25rem}
  .card,.acct-card{max-width:100%}
 }
+.calm section{padding-top:clamp(3.5rem,9vh,6rem);padding-bottom:clamp(3.5rem,9vh,6rem)}
+#memory,#practicals,#focus,#account{padding-top:clamp(3.5rem,9vh,6rem)}
+details.fold{margin:.9rem 0;background:var(--card);border-radius:1rem;padding:.9rem 1.2rem;border:1.5px solid var(--grid)}
+details.fold summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details.fold summary::-webkit-details-marker{display:none}
+details.fold summary::after{content:'+';font-size:1.3rem;line-height:1;color:var(--soft)}
+details.fold[open] summary::after{content:'–'}
+details.fold[open]{padding-bottom:1.2rem}
+.pick{padding:1.5rem!important;gap:1rem!important;margin-top:1.5rem!important}
+#cdown{margin-top:2.2rem!important;padding:1.3rem!important}
+#cdown #plan{margin-top:0!important}
+</style>
+<style>
+@keyframes softIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#mbox>*,#pbox>*,#mmiss>*,#cur>*,#lesson>*,.sheet>*,.quiz>*,details.fold[open]>*:not(summary),.chips>*,.pick>*{animation:softIn .5s cubic-bezier(.2,.8,.2,1) both}
+#mbox>*:nth-child(2),#pbox>*:nth-child(2),.sheet>*:nth-child(2){animation-delay:.06s}
+#mbox>*:nth-child(3),.sheet>*:nth-child(3){animation-delay:.12s}
+button,.btn,.sb,.chips button,.tiles a,.unit summary,select,input{transition:transform .22s cubic-bezier(.2,.8,.2,1),background-color .25s,box-shadow .25s,border-color .25s,color .25s,opacity .25s}
+button:active,.btn:active,.sb:active,.chips button:active{transform:scale(.97)}
+button:hover,.btn:hover,.sb:hover{box-shadow:0 6px 18px rgba(20,30,60,.12)}
+details.fold{transition:background-color .3s,box-shadow .3s}
+details.fold[open]{box-shadow:0 10px 28px rgba(20,30,60,.08)}
+select:focus,input:focus{outline:none;box-shadow:0 0 0 3px rgba(246,201,69,.4)}
+.ov{transition:opacity .4s ease}
+.ovp{transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .4s}
+</style>
+<style>
+#mbox>*,#pbox>*,#mmiss>*,#cur>*,#lesson>*,.sheet>*,.quiz>*{animation-duration:.8s!important}
+details.fold summary{transition:color .4s ease}
+.tiles a{transition:transform .55s cubic-bezier(.2,.8,.2,1),box-shadow .55s cubic-bezier(.2,.8,.2,1)}
+button,.btn,.sb,.chips button{transition:transform .4s cubic-bezier(.2,.8,.2,1),background-color .4s ease,box-shadow .4s ease,color .4s ease,border-color .4s ease}
+select,input{transition:border-color .4s ease,box-shadow .4s ease,background-color .4s ease}
+.ovp{transition:transform .65s cubic-bezier(.2,.8,.2,1),opacity .5s ease}
 </style>
 </head>
-<body class="authed">
+<body class="authed calm">
 <div class="au" id="au"><div class="aubox"><button id="auc" aria-label="Close" style="all:unset;cursor:pointer;position:absolute;right:1rem;top:.75rem;font-size:1.2rem">✕</button><h2>Margin</h2><p class="why" id="aum">Log in to start revising.</p>
 <input id="aue" type="email" placeholder="Email" autocomplete="email" aria-label="Email"><input id="aup" type="password" placeholder="Password (8+ characters)" autocomplete="current-password" aria-label="Password"><input id="apc" type="password" placeholder="Type your password again" autocomplete="new-password" aria-label="Confirm password" style="display:none"><input id="arc" type="text" placeholder="Referral code" autocomplete="off" aria-label="Referral code" style="display:none">
 <button class="btn" id="aug">Log in</button><button class="sb" id="aus">New here? Create an account</button><button class="sb" id="aur">Forgot password?</button></div></div>
@@ -197,6 +230,20 @@ button,.btn,.sb,.chips button,.chips select{min-height:44px}
 <a class="btn" href="#exams">Start revising →</a>
 <div id="cdown" style="margin-top:1.25rem;background:var(--card);border-radius:1rem;padding:1rem 1.2rem;max-width:24rem;box-shadow:0 10px 30px rgba(0,0,0,.12);border:1.5px solid var(--grid)"><b id="cdn">Set your exam date</b><div style="display:flex;gap:.5rem;margin-top:.5rem;flex-wrap:wrap"><input id="cdd" type="date" aria-label="Exam date" style="font:inherit;padding:.5rem;border-radius:.6rem;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);font-size:16px"><input id="cdl" type="text" maxlength="40" placeholder="Exam name (e.g. Biology Paper 1)" aria-label="Exam name" style="flex:1;min-width:10rem;font:inherit;padding:.5rem;border-radius:.6rem;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);font-size:16px"></div><p id="plan" style="margin:.8rem 0 0;color:var(--soft);font-size:.95rem;line-height:1.5"></p><button id="rem" class="btn ghost" style="margin-top:.7rem">Turn on reminders</button></div>
 </header>
+<nav class="tiles" aria-label="Main areas">
+<a href="#subjects"><span class="ti">📚</span><b>Subjects</b><small>Curriculum, notes and quizzes</small></a>
+<a href="#memory"><span class="ti">🧠</span><b>Memory</b><small>Cards that stick</small></a>
+<a href="#practicals"><span class="ti">🧪</span><b>Practicals</b><small>Science practicals</small></a>
+<a href="#focus"><span class="ti">⏱️</span><b>Focus</b><small>Timed study sessions</small></a>
+</nav>
+<style>
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5rem,1fr));gap:1rem;max-width:56rem;margin:2.5rem auto 0;padding:0 1.4rem}
+.tiles a{display:flex;flex-direction:column;gap:.35rem;text-decoration:none;color:var(--ink);background:var(--card);border-radius:1.2rem;padding:1.4rem 1.3rem;box-shadow:0 12px 32px rgba(20,30,60,.08);border:1px solid var(--grid);transition:transform .25s,box-shadow .25s}
+.tiles a:hover{transform:translateY(-3px);box-shadow:0 18px 40px rgba(20,30,60,.14)}
+.tiles .ti{font-size:1.6rem;line-height:1;margin-bottom:.4rem}
+.tiles b{font:800 1.15rem "Bricolage Grotesque",sans-serif}
+.tiles small{color:var(--soft);font-size:.9rem;line-height:1.4}
+</style>
 <div class="marq" aria-hidden="true"><div class="mt"><span>Calculus · Biology · US History · Chemistry · Psychology · English Literature · Physics · Geography · Statistics · Spanish · </span><span>Calculus · Biology · US History · Chemistry · Psychology · English Literature · Physics · Geography · Statistics · Spanish · </span></div></div>
 
 <section id="exams">
@@ -211,7 +258,7 @@ button,.btn,.sb,.chips button,.chips select{min-height:44px}
 
 <section id="subjects">
 <h2>Choose a subject</h2>
-<p style="margin:0;color:var(--soft)">Tap a subject and its whole curriculum pops up. Tick a unit to complete all of it at once. Watch, read the notes, quiz yourself on every subtopic and tick it off. Pass a quiz with 70% or more to earn a coin.</p>
+<p style="margin:0;color:var(--soft)">Choose a subject to open its curriculum.</p>
 <div class="chips boards" id="boards" role="group" aria-label="Exam board" hidden></div>
 <div class="chips" id="chips" role="group" aria-label="Subject"></div>
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="Curriculum"><div class="ovp"><button class="ovx" id="ovx" aria-label="Close curriculum">✕</button><div class="cur" id="cur"></div></div></div>
@@ -219,7 +266,7 @@ button,.btn,.sb,.chips button,.chips select{min-height:44px}
 
 <section id="memory">
 <h2>Memory cards</h2>
-<p style="margin:0;color:var(--soft)">Pick a curriculum, exam board, subject and unit. Each unit gets its own key terms and definitions. Get a card right and it comes back less often. Get it wrong and it comes back soon, so it sticks.</p>
+<p style="margin:0;color:var(--soft)">Pick a subject and unit to study its key terms.</p>
 <style>
 .pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.7rem;background:linear-gradient(160deg,var(--card),var(--card));border-radius:1.1rem;padding:1.1rem;box-shadow:0 10px 30px rgba(0,0,0,.18),inset 0 0 0 1px var(--grid);margin-top:1rem;max-width:48rem}
 .pick select{appearance:none;-webkit-appearance:none;width:100%;padding:.75rem 2.4rem .75rem 1rem;border-radius:.8rem;border:1.5px solid var(--ink);background-color:transparent;background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);background-position:calc(100% - 1.1rem) 52%,calc(100% - .8rem) 52%;background-size:.4rem .4rem,.4rem .4rem;background-repeat:no-repeat;font:600 .95rem/1.2 "Bricolage Grotesque",sans-serif;color:var(--ink);cursor:pointer;transition:box-shadow .2s,transform .2s}
@@ -242,7 +289,7 @@ button,.btn,.sb,.chips button,.chips select{min-height:44px}
 
 <section id="practicals">
 <h2>Required practicals</h2>
-<p style="margin:0;color:var(--soft)">Pick the curriculum, exam board and science subject. You get the practicals the exam can ask about: the aim, method, variables, results, safety and the mistakes that lose marks.</p>
+<p style="margin:0;color:var(--soft)">Pick a science subject to see its required practicals.</p>
 <div class="pick" id="ppick"></div>
 <div id="pbox" style="margin-top:1rem"></div>
 </section>
@@ -344,7 +391,7 @@ if(/Science|Biology|Chemistry|Physics|Environmental|Geology|Astronomy/.test(k))r
 if(/History|Humanities|Social|Business|Economics|Government|Geography|Psychology|Politics|Sociology/.test(k))return ap?['Heimler\'s History','Crash Course','Khan Academy']:['Crash Course','Khan Academy'];
 return['Khan Academy','Crash Course']}
 function errMsg(e){const b=errBase(e);return e&&e.detail?b+' ['+e.detail+']':b}
-function errBase(e){return({rate_limited:'Too many requests just now. Wait a minute, then try again.',login_required:'Please log in again.',nokey:'This needs an Anthropic API key. Tap Try again to enter one.'})[e&&e.code]||'That didn’t come through properly.'}
+function errBase(e){return({rate_limited:'You’ve used today’s AI limit. It resets tomorrow.',login_required:'Please log in again.',nokey:'This needs an Anthropic API key. Tap Try again to enter one.'})[e&&e.code]||'That didn’t come through properly.'}
 const caret=()=>el('span','caret');
 async function streamAI(prompt,onText,kind){const r=await aiFetch({kind:kind||'notes',stream:true,messages:[{role:'user',content:prompt}]});
 if(!r.ok){const e=new Error('http');e.code=r.status==429?'rate_limited':r.status==401?'login_required':'bad';if(r.status==401)needLogin();let tx='';try{tx=(await r.text()).slice(0,160)}catch(_){}e.detail=r.status+' '+tx;throw e}
@@ -393,7 +440,7 @@ q={quiz:parseQuiz(txt)};if(q.quiz.length<5){const e=new Error('parse');e.detail=
 catch(e){quizBusy=false;st.replaceChildren(el('p',null,errMsg(e)));const r=el('button','btn','Try again');r.onclick=()=>{st.remove();L.append(qb);qb.click()};st.append(r);return}}
 quizBusy=false;quiz(q.quiz,L,t+s+i)};L.append(...(qo?[qb]:[pb,qb,pr]))}
 async function gen(box,prompt,ok,retry){const sample=await sp;if(!sample){box.textContent='Notes and quizzes only load when this page is opened inside Claude (claude.ai or the Claude app). The video link still works.';return null}
-try{const x=await sample.json(prompt,{modelTier:'quick'});if(x&&ok(x))return x;throw {code:'bad'}}catch(e){const m={not_granted:'Claude needs your permission to write notes. Allow it when the page asks, or turn it on in this artifact’s Permissions menu.',rate_limited:'Too many requests just now. Wait a minute, then try again.',nokey:'Notes need an Anthropic API key. Tap Try again to enter one.',badkey:'That API key didn\u2019t work. Tap Try again to enter a new one.'};box.replaceChildren(el('p',null,m[e&&e.code]||'The notes didn’t come through properly.'));const r=el('button','btn','Try again');r.onclick=retry;box.append(r);return null}}
+try{const x=await sample.json(prompt,{modelTier:'quick'});if(x&&ok(x))return x;throw {code:'bad'}}catch(e){const m={not_granted:'Claude needs your permission to write notes. Allow it when the page asks, or turn it on in this artifact’s Permissions menu.',rate_limited:'You’ve used today’s AI limit. It resets tomorrow.',nokey:'Notes need an Anthropic API key. Tap Try again to enter one.',badkey:'That API key didn\u2019t work. Tap Try again to enter a new one.'};box.replaceChildren(el('p',null,m[e&&e.code]||'The notes didn’t come through properly.'));const r=el('button','btn','Try again');r.onclick=retry;box.append(r);return null}}
 const dp=window.claude&&window.claude.use?window.claude.use('downloads'):Promise.resolve({save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.append(a);a.click();a.remove()}});
 async function pdf(course,u,d,b){const dl=await dp;if(!dl||!window.jspdf){b.textContent='PDF download isn’t available here';b.disabled=true;return}
 const doc=new jspdf.jsPDF({unit:'pt',format:'a4'}),W=515,M=40;let y=56;
@@ -433,7 +480,7 @@ CAT.igcse={'Core':['Mathematics','Additional Mathematics','English as a First La
 CAT.ushs={'Maths':['Algebra 1','Geometry','Algebra 2','Precalculus'],'Sciences':['Biology','Chemistry','Physics 1','Earth Science','Environmental Science'],'English':['English 9','English 10','English 11','English 12'],'Social Studies':['US History','World History','US Government','Economics','Sociology'],'Languages':['Spanish','French']};
 CAT.alevel={'Maths & Computing':['Mathematics','Further Mathematics','Statistics','Computer Science'],'Sciences':['Biology','Chemistry','Physics','Environmental Science','Geology','Psychology'],'Humanities & Social Sciences':['History','Geography','Politics','Sociology','Law','Philosophy','Religious Studies','Classical Civilisation'],'Business & Economics':['Business','Economics','Accounting'],'English & Languages':['English Literature','English Language','English Language and Literature','French','Spanish','German','Arabic','Latin'],'Creative & Practical':['Art and Design','Music','Drama and Theatre','Film Studies','Media Studies','Design and Technology','Physical Education']};
 function subj(k){tk=k;cs='';board=ldBoard(k);drawBoards();ch.replaceChildren();ch.className='groups';let first=null;
-for(const [g,list] of Object.entries(CAT[k])){const grp=el('div','grp'),row=el('div','chips');grp.append(el('p','gh',g));
+for(const [g,list] of Object.entries(CAT[k])){const grp=el('details','fold grp'),row=el('div','chips');grp.append(el('summary',null,g+'  ·  '+list.length));
 list.forEach(s=>{const b=el('button',null,s);b.setAttribute('aria-pressed','false');b.onclick=()=>{ch.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(!window.__tok){needLogin();return}openOv();show(s)};row.append(b);first=first||b});grp.append(row);ch.append(grp)}
 }
 async function show(s){cs=s;const ck='m-c-'+lt()+s;let c=null;try{c=JSON.parse(localStorage.getItem(ck))}catch(e){}
@@ -675,9 +722,9 @@ async function loadCurr(){const x=memCk(),box=document.getElementById('mbox');bo
  catch(e){box.replaceChildren(el('p',null,'Could not load the units. Try again.'));const r=el('button','btn','Try again');r.onclick=loadCurr;box.append(r)}}
 async function openUnit(){const x=memCk(),ui=+document.getElementById('mu').value,us=unitsOf(x.ck),box=document.getElementById('mbox');const unit=us[ui];if(!unit)return;
  const key='m-mem-'+x.ck+'-'+ui;let cards=null;try{cards=JSON.parse(localStorage.getItem(key))}catch(e){}
- if(!cards){box.replaceChildren(el('p','why','Writing the key terms for '+unit.name+'…'));
-  try{const txt=await streamAI('List the most important vocabulary and definitions a '+x.lab+' student must know for the unit "'+unit.name+'". Return JSON only: an array of 14 objects like {"t":"term","d":"precise definition under 25 words"}. No other text.',()=>{},'notes');
-  const arr=JSON.parse(txt.slice(txt.indexOf('['),txt.lastIndexOf(']')+1));cards=arr.filter(c=>c.t&&c.d).map(c=>({t:c.t,d:c.d,box:0,due:0,last:0,right:0}));if(!cards.length)throw new Error('none');sv(key,cards);if(window.schedulePush)schedulePush()}
+ if(!cards||cards.length<20){const have=cards||[];box.replaceChildren(el('p','why','Writing the key terms for '+unit.name+'…'));
+  try{const txt=await streamAI('List the most important vocabulary and definitions a '+x.lab+' student must know for the unit "'+unit.name+'". Return JSON only: an array of 20 objects like {"t":"term","d":"precise definition under 25 words"}. No other text.'+(have.length?' Do not include these terms: '+have.map(c=>c.t).join(', ')+'.':''),()=>{},'notes');
+  const arr=JSON.parse(txt.slice(txt.indexOf('['),txt.lastIndexOf(']')+1));cards=have.concat(arr.filter(c=>c.t&&c.d&&!have.some(h=>String(h.t).toLowerCase()===String(c.t).toLowerCase())).map(c=>({t:c.t,d:c.d,box:0,due:0,last:0,right:0})));if(!cards.length)throw new Error('none');sv(key,cards);if(window.schedulePush)schedulePush()}
   catch(e){box.replaceChildren(el('p',null,'Could not write the cards. Try again.'));const r=el('button','btn','Try again');r.onclick=openUnit;box.append(r);return}}
  memSession(key,cards)}
 function memSession(key,cards){renderMiss();const box=document.getElementById('mbox'),now=Date.now();
@@ -688,23 +735,26 @@ function memSession(key,cards){renderMiss();const box=document.getElementById('m
  [['Solid','#8fe39a','Know it'],['Shaky','#ffd866','Getting there'],['Unknown','#ff9f9f','Not learned yet']].forEach(([k,col,t])=>{const d=el('div');d.style.cssText='background:var(--card);border-radius:.8rem;padding:.7rem;border-left:6px solid '+col;d.append(el('b',null,n[k]+' '+k),el('small',null,t));map.append(d)});
  const warn=over.length?el('p','why','You were sure of '+over.length+' card'+(over.length===1?'':'s')+' you then missed: '+over.slice(0,5).map(c=>c.t).join(', ')+'. Those need the most work.'):el('p','why','Your confidence matches what you actually know so far.');
  const due=cards.map((c,i)=>i).filter(i=>cards[i].due<=now).sort((a,b)=>cards[a].box-cards[b].box);
+ const pg=el('details','fold');pg.append(el('summary',null,'Your progress'),map,warn);
  const stat=el('p','why',due.length+' due now · '+cards.length+' cards in this unit');
- if(!due.length){const soon=Math.min(...cards.map(c=>c.due));box.replaceChildren(map,warn,stat,el('p',null,'Nothing due right now. The next card comes back on '+fmtD(soon)+'.'));return}
+ if(!due.length){const soon=Math.min(...cards.map(c=>c.due));box.replaceChildren(pg,stat,el('p',null,'Nothing due right now. The next card comes back on '+fmtD(soon)+'.'));return}
  let qi=0,reviewed=0;const queue=due.slice();
- const draw=()=>{box.replaceChildren(map,warn,stat);if(qi>=queue.length){box.append(el('p',null,'Session finished. Your map above has updated.'));if(reviewed>=5)earn(1);return}
+ const draw=()=>{box.replaceChildren(pg,stat);if(qi>=queue.length){box.append(el('p',null,'Session finished. Your map above has updated.'));if(reviewed>=5)earn(1);return}
   const i=queue[qi],c=cards[i];let shown=false,conf=0;
   const meta=el('p','why','Last answered: '+fmtD(c.last)+' · Last right: '+fmtD(c.right));
-  const face=el('div',null,c.t);face.style.cssText='font:700 1.15rem/1.45 "Bricolage Grotesque",sans-serif;padding:1.25rem;min-height:6rem;display:grid;place-items:center;text-align:center';
-  const card=el('div');card.style.cssText='background:var(--card);border:2px solid var(--ink);border-radius:1.1rem;cursor:pointer;margin:1rem 0';card.append(face);
-  const flip=()=>{shown=true;face.textContent=c.d;face.style.font='400 1rem/1.5 system-ui,sans-serif';ask.hidden=true;ans.hidden=false};
-  card.onclick=()=>{if(!shown)flip()};
+  const inner=el('div');inner.style.cssText='position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.2,.8,.2,1)';
+ const side=(txt,isBack)=>{const f=el('div',null,txt);f.style.cssText='position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center;padding:1.4rem;text-align:center;background:var(--card);border:2px solid var(--ink);border-radius:1.1rem;box-shadow:0 14px 34px rgba(20,30,60,.12)'+(isBack?';transform:rotateY(180deg);font:400 1.02rem/1.55 system-ui,sans-serif':';font:700 1.2rem/1.4 "Bricolage Grotesque",sans-serif');return f};
+ inner.append(side(c.t,false),side(c.d,true));
+ const card=el('div');card.style.cssText='perspective:1400px;margin:1.2rem 0;height:12rem;cursor:pointer';card.append(inner);
+ const flip=()=>{shown=true;inner.style.transform='rotateY(180deg)';ask.hidden=true;ans.hidden=false};
+ card.onclick=()=>{if(!shown)flip()};
   const ask=el('div','chips');ask.append(el('p','why','How sure are you?'));
   [['No idea',1],['Not sure',2],['I know it',3]].forEach(([t,v])=>{const b=el('button',v===3?'btn':'btn ghost',t);b.onclick=()=>{conf=v;flip()};ask.append(b)});
   const ans=el('div','chips');ans.hidden=true;
   const answer=right=>{const t=Date.now();c.last=t;c.conf=conf;if(right){c.right=t;c.box=Math.min(c.box+1,4);c.due=t+MINT[c.box]*864e5}else{if(conf===3)c.over=(c.over||0)+1;c.box=0;c.due=t;queue.push(i)}cards[i]=c;sv(key,cards);if(right){sv('m-miss',ld('m-miss').filter(x=>!(x.t===c.t&&x.k===key)))}else{const mm=ld('m-miss').filter(x=>!(x.t===c.t&&x.k===key));mm.unshift({t:c.t,d:c.d,k:key,at:t});sv('m-miss',mm)}if(window.schedulePush)schedulePush();reviewed++;qi++;draw()};
   const miss=el('button','btn ghost','Missed it'),got=el('button','btn','Got it');miss.onclick=()=>answer(false);got.onclick=()=>answer(true);ans.append(miss,got);
   card.onclick=()=>{if(!shown)flip()};
-  box.replaceChildren(map,warn,stat,meta,card,ask,ans,el('p','why',(qi+1)+' of '+queue.length))};
+  box.replaceChildren(pg,stat,meta,card,ask,ans,el('p','why',(qi+1)+' of '+queue.length))};
  draw()}
 function showPrac(){const T=document.getElementById('ppickt'),B=document.getElementById('ppickb'),S3=document.getElementById('ppicks'),box=document.getElementById('pbox');
  const t=T.value,b=B.value,s=S3.value,key='m-rp-'+ltOf(t,b)+s,lab=(t==='ap'?'AP':TL[t]+' '+b)+' '+s;
@@ -743,9 +793,9 @@ buildAvGrid();
 function collectExtra(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&(/^m-(mem-|rp-)/.test(k)||k==='m-miss'||k==='m-exam'))o[k]=localStorage.getItem(k)}return o}
 window.collectExtra=collectExtra;
 function renderMiss(){const box=document.getElementById('mmiss');if(!box)return;const mm=ld('m-miss');box.replaceChildren();
- box.append(el('h3',null,'Mistakes to review'+(mm.length?' ('+mm.length+')':'')));
- if(!mm.length){box.append(el('p','why','Nothing to review. Cards you miss will show up here until you get them right.'));return}
- mm.forEach(x=>{const d=el('div');d.style.cssText='background:var(--card);border-radius:.8rem;padding:.8rem 1rem;margin:.4rem 0;border-left:6px solid #E0475B';d.append(el('b',null,x.t),el('p',null,x.d));box.append(d)})}
+ const f=el('details','fold');const sm=el('summary',null,'Mistakes to review'+(mm.length?' ('+mm.length+')':''));f.append(sm);
+ if(!mm.length){f.append(el('p','why','Nothing to review. Cards you miss will show up here until you get them right.'))}
+ mm.forEach(x=>{const d=el('div');d.style.cssText='background:var(--bg);border-radius:.8rem;padding:.8rem 1rem;margin:.5rem 0;border-left:4px solid #E0475B';d.append(el('b',null,x.t),el('p',null,x.d));f.append(d)});box.append(f)}
 renderMiss();
 </script>
 
