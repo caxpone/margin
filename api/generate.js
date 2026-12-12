@@ -2,7 +2,8 @@
 // Margin AI API
 // Uses Claude (Anthropic). Requires ANTHROPIC_API_KEY.
 
-const hits = new Map();
+// Daily AI limit per logged-in user, counted in Supabase so it holds across servers.
+const DAILY_LIMIT = 60;
 
 const SB = process.env.SUPABASE_URL;
 const SBK = process.env.SUPABASE_ANON_KEY;
@@ -44,21 +45,28 @@ module.exports = async (req, res) => {
     return res.status(401).json({ error: 'login_required' });
   }
 
-  // Limit requests per visitor.
-  const ip = (req.headers['x-forwarded-for'] || 'unknown')
-    .split(',')[0];
-
-  const now = Date.now();
-
-  const recent = (hits.get(ip) || [])
-    .filter(time => now - time < 3600000);
-
-  if (recent.length >= 30) {
-    return res.status(429).json({ error: 'rate_limited' });
+  // Daily limit per user, counted in Supabase (see the ai_take function).
+  const token = (req.headers.authorization || '').replace('Bearer ', '');
+  let allowed = false;
+  try {
+    const check = await fetch(SB + '/rest/v1/rpc/ai_take', {
+      method: 'POST',
+      headers: {
+        apikey: SBK,
+        Authorization: 'Bearer ' + token,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ daily_limit: DAILY_LIMIT })
+    });
+    if (!check.ok) return res.status(503).json({ error: 'limit_check_failed' });
+    allowed = (await check.json()) === true;
+  } catch (error) {
+    return res.status(503).json({ error: 'limit_check_failed' });
   }
 
-  recent.push(now);
-  hits.set(ip, recent);
+  if (!allowed) {
+    return res.status(429).json({ error: 'rate_limited' });
+  }
 
   const body = req.body || {};
 
