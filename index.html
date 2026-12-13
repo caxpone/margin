@@ -228,7 +228,7 @@ select,input{transition:border-color .4s ease,box-shadow .4s ease,background-col
 <h1><span class="line">Revise less.</span><span class="line">Remember <span class="mark">more.<svg class="scrib" viewBox="0 0 300 120" preserveAspectRatio="none"><path pathLength="1000" vector-effect="non-scaling-stroke" d="M30 72C18 30 270 6 288 52c14 40-200 70-262 36C-2 70 70 26 170 26"/></svg></span></span></h1>
 <p class="lede">A calm, practical guide to preparing for AP, GCSE, IGCSE and A Level exams: how each is scored, what to practise, and a timer to keep you honest.</p>
 <a class="btn" href="#exams">Start revising →</a>
-<div id="cdown" style="margin-top:1.25rem;background:var(--card);border-radius:1rem;padding:1rem 1.2rem;max-width:24rem;box-shadow:0 10px 30px rgba(0,0,0,.12);border:1.5px solid var(--grid)"><b id="cdn">Set your exam date</b><div style="display:flex;gap:.5rem;margin-top:.5rem;flex-wrap:wrap"><input id="cdd" type="date" aria-label="Exam date" style="font:inherit;padding:.5rem;border-radius:.6rem;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);font-size:16px"><input id="cdl" type="text" maxlength="40" placeholder="Exam name (e.g. Biology Paper 1)" aria-label="Exam name" style="flex:1;min-width:10rem;font:inherit;padding:.5rem;border-radius:.6rem;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);font-size:16px"></div><p id="goal" style="margin:.8rem 0 0;font-weight:700;font-size:.95rem"></p><p id="plan" style="margin:.5rem 0 0;color:var(--soft);font-size:.95rem;line-height:1.5"></p><button id="rem" class="btn ghost" style="margin-top:.7rem">Turn on reminders</button></div>
+<div id="cdown" style="margin-top:2.2rem;background:var(--card);border-radius:1rem;padding:1.3rem 1.2rem;max-width:24rem;box-shadow:0 10px 30px rgba(0,0,0,.12);border:1.5px solid var(--grid)"><div id="cdn" style="font-weight:700;line-height:1.5"></div><div id="exlist" style="margin-top:.7rem;display:grid;gap:.5rem"></div><button id="addex" class="btn ghost" type="button" style="margin-top:.7rem">+ Add an exam</button><input id="cdd" type="date" aria-hidden="true" style="display:none"><input id="cdl" type="text" aria-hidden="true" style="display:none"><p id="goal" style="margin:.8rem 0 0;font-weight:700;font-size:.95rem"></p><p id="plan" style="margin:.5rem 0 0;color:var(--soft);font-size:.95rem;line-height:1.5"></p><button id="rem" class="btn ghost" style="margin-top:.7rem">Turn on reminders</button></div>
 </header>
 <nav class="tiles" aria-label="Main areas">
 <a href="#subjects"><span class="ti">📚</span><b>Subjects</b><small>Curriculum, notes and quizzes</small></a>
@@ -825,7 +825,7 @@ buildAvGrid();
 </script>
 
 <script>
-function collectExtra(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&(/^m-(mem-|rp-)/.test(k)||/^m-(miss|exam|log|coins|earned|stk|char|freeze|double|mint|coral|sky|theme|badge|won)$/.test(k)))o[k]=localStorage.getItem(k)}return o}
+function collectExtra(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&(/^m-(mem-|rp-)/.test(k)||/^m-(miss|exam|exams|log|coins|earned|stk|char|freeze|double|mint|coral|sky|theme|badge|won)$/.test(k)))o[k]=localStorage.getItem(k)}return o}
 window.collectExtra=collectExtra;
 function renderMiss(){const box=document.getElementById('mmiss');if(!box)return;const mm=ld('m-miss');box.replaceChildren();
  const f=el('details','fold');const sm=el('summary',null,'Mistakes to review'+(mm.length?' ('+mm.length+')':''));f.append(sm);
@@ -916,6 +916,32 @@ function paintCustom(){const box=document.getElementById('custom');if(!box)retur
  const ctrls=document.createElement('div');ctrls.append(pickRow('Background','bg',PAL.bg,true),pickRow('Animal','animal',ANIMALS,false));if(c.animal){ctrls.append(pickRow('Fur colour','skin',PAL.skin,true),pickRow('Accent colour','hair',PAL.hair,true))}else{ctrls.append(pickRow('Skin','skin',PAL.skin,true),pickRow('Hair style','style',STYLES,false),pickRow('Hair colour','hair',PAL.hair,true))}ctrls.append(pickRow('Shirt','shirt',PAL.shirt,true),pickRow('Accessory','acc',ACCS,false));
  card.append(prev,ctrls);box.append(card)}
 paintCustom();
+</script>
+
+<script>
+function getExams(){try{const a=JSON.parse(localStorage.getItem('m-exams'));if(Array.isArray(a))return a}catch(e){}try{const o=JSON.parse(localStorage.getItem('m-exam'));if(o&&o.date)return[{date:o.date,name:o.name||''}]}catch(e){}return[]}
+function putExams(a){try{localStorage.setItem('m-exams',JSON.stringify(a))}catch(e){}if(window.schedulePush)schedulePush()}
+function daysTo(d){return Math.ceil((new Date(d+'T00:00:00')-new Date(new Date().toDateString()))/864e5)}
+function paintCountdownText(){const n=document.getElementById('cdn'),pl=document.getElementById('plan');if(!n)return;
+ const ex=getExams().filter(e=>e.date).map(e=>Object.assign({},e,{days:daysTo(e.date)}));
+ const up=ex.filter(e=>e.days>=0).sort((a,b)=>a.days-b.days);
+ if(!ex.length){n.textContent='Add your exam dates';}
+ else{n.replaceChildren(...ex.sort((a,b)=>a.days-b.days).map(e=>{const d=document.createElement('div');d.style.cssText='margin:.2rem 0';d.textContent=e.days<0?(e.name||'Exam')+' has passed':e.days===0?'Today: '+(e.name||'your exam')+'. Good luck!':e.days+' day'+(e.days===1?'':'s')+' until '+(e.name||'your exam');return d}))}
+ const r=dueAll();let txt='Today: '+(r.due?'clear '+r.due+' due card'+(r.due===1?'':'s'):'no cards are due');if(r.best)txt+=', then spend 25 minutes on '+r.best.name+' ('+r.best.weak+' card'+(r.best.weak===1?'':'s')+' not solid yet)';txt+='.';
+ if(up.length)txt+=' '+up[0].days+' day'+(up[0].days===1?'':'s')+' left until '+(up[0].name||'your next exam')+'.';
+ if(pl)pl.textContent=txt;paintGoal()}
+function paintExamRows(){const list=document.getElementById('exlist');if(!list)return;const ex=getExams();list.replaceChildren();
+ const inp='font:inherit;padding:.55rem .7rem;border-radius:.6rem;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);font-size:16px;min-width:0';
+ ex.forEach((e,i)=>{const row=document.createElement('div');row.style.cssText='display:grid;grid-template-columns:minmax(8rem,auto) 1fr auto;gap:.4rem;align-items:center';
+  const d=document.createElement('input');d.type='date';d.value=e.date||'';d.setAttribute('aria-label','Exam date');d.style.cssText=inp;
+  const nm=document.createElement('input');nm.type='text';nm.maxLength=40;nm.placeholder='Exam name';nm.value=e.name||'';nm.setAttribute('aria-label','Exam name');nm.style.cssText=inp;
+  const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Remove this exam');x.style.cssText='border:none;background:none;cursor:pointer;font-size:1.1rem;color:var(--soft);min-height:44px;min-width:44px';
+  const save=()=>{const a=getExams();a[i]={date:d.value,name:nm.value.trim()};putExams(a);paintCountdownText()};
+  d.onchange=save;nm.onchange=save;
+  x.onclick=()=>{const a=getExams();a.splice(i,1);putExams(a);paintExamRows();paintCountdownText()};
+  row.append(d,nm,x);list.append(row)})}
+document.getElementById('addex').onclick=()=>{const a=getExams();a.push({date:'',name:''});putExams(a);paintExamRows();paintCountdownText()};
+paintExamRows();paintCountdownText();
 </script>
 </body>
 </html>
