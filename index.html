@@ -284,6 +284,7 @@ select,input{transition:border-color .4s ease,box-shadow .4s ease,background-col
 <div class="pick" id="mpick"></div>
 <div class="pick pick-unit" style="margin-top:.6rem"><select id="mu" aria-label="Unit"></select></div>
 <div id="mbox" style="margin-top:1rem"></div>
+<div id="tplan" style="margin-top:1.5rem"></div>
 <div id="mmiss" style="margin-top:1.5rem"></div>
 </section>
 
@@ -827,7 +828,7 @@ buildAvGrid();
 <script>
 function collectExtra(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&(/^m-(mem-|rp-)/.test(k)||/^m-(miss|exam|exams|log|coins|earned|stk|char|freeze|double|mint|coral|sky|theme|badge|won)$/.test(k)))o[k]=localStorage.getItem(k)}return o}
 window.collectExtra=collectExtra;
-function renderMiss(){const box=document.getElementById('mmiss');if(!box)return;const mm=ld('m-miss');box.replaceChildren();
+function renderMiss(){if(window.paintPlan)paintPlan();const box=document.getElementById('mmiss');if(!box)return;const mm=ld('m-miss');box.replaceChildren();
  const f=el('details','fold');const sm=el('summary',null,'Mistakes to review'+(mm.length?' ('+mm.length+')':''));f.append(sm);
  if(!mm.length){f.append(el('p','why','Nothing to review. Cards you miss will show up here until you get them right.'))}
  mm.forEach(x=>{const d=el('div');d.style.cssText='background:var(--bg);border-radius:.8rem;padding:.8rem 1rem;margin:.5rem 0;border-left:4px solid #E0475B';d.append(el('b',null,x.t),el('p',null,x.d));f.append(d)});box.append(f)}
@@ -920,7 +921,7 @@ paintCustom();
 
 <script>
 function getExams(){try{const a=JSON.parse(localStorage.getItem('m-exams'));if(Array.isArray(a))return a}catch(e){}try{const o=JSON.parse(localStorage.getItem('m-exam'));if(o&&o.date)return[{date:o.date,name:o.name||''}]}catch(e){}return[]}
-function putExams(a){try{localStorage.setItem('m-exams',JSON.stringify(a))}catch(e){}if(window.schedulePush)schedulePush()}
+function putExams(a){try{localStorage.setItem('m-exams',JSON.stringify(a))}catch(e){}if(window.schedulePush)schedulePush();if(window.paintPlan)paintPlan()}
 function daysTo(d){return Math.ceil((new Date(d+'T00:00:00')-new Date(new Date().toDateString()))/864e5)}
 function paintCountdownText(){const n=document.getElementById('cdn'),pl=document.getElementById('plan');if(!n)return;
  const ex=getExams().filter(e=>e.date).map(e=>Object.assign({},e,{days:daysTo(e.date)}));
@@ -942,6 +943,40 @@ function paintExamRows(){const list=document.getElementById('exlist');if(!list)r
   row.append(d,nm,x);list.append(row)})}
 document.getElementById('addex').onclick=()=>{const a=getExams();a.push({date:'',name:''});putExams(a);paintExamRows();paintCountdownText()};
 paintExamRows();paintCountdownText();
+</script>
+
+<script>
+function buildPlan(){const ex=getExams().filter(e=>e.date).map(e=>daysTo(e.date)).filter(d=>d>=0).sort((a,b)=>a-b);
+ if(!ex.length)return{msg:'Add an exam date on the home screen to build your timetable.'};
+ const span=ex[0];const units=[];
+ for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||!k.startsWith('m-mem-'))continue;let cards=[];try{cards=JSON.parse(localStorage.getItem(k))||[]}catch(e){}
+  if(!cards.length)continue;const ck=k.slice(6,k.lastIndexOf('-'));const ui=+k.slice(k.lastIndexOf('-')+1);const u=unitsOf(ck)[ui];
+  units.push({name:u?u.name:'a unit',weak:cards.filter(c=>!c.last||c.box<3).length})}
+ if(!units.length)return{msg:'Study a unit with memory cards first. The timetable is built from those.'};
+ units.sort((a,b)=>b.weak-a.weak);const top=Math.max(1,...units.map(u=>u.weak));const pool=[];
+ units.forEach(u=>{const n=Math.max(1,Math.round(u.weak/top*3));for(let j=0;j<n;j++)pool.push(u.name)});
+ const today=new Date(new Date().toDateString());const days=[];
+ for(let i=0;i<span;i++){const d=new Date(today.getTime()+i*864e5);const left=span-i;const tasks=[];
+  if((i+1)%7===0){tasks.push('Rest day. Skim your mistakes list.')}
+  else{tasks.push('Review due memory cards (15 min)');tasks.push('Study: '+pool[i%pool.length]+' (45 min)');if(left<=7&&i%2===1)tasks.push('Timed practice paper: '+pool[(i+1)%pool.length])}
+  days.push({d:d,tasks:tasks})}
+ return{days:days,span:span}}
+function dayLabel(d){return d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}
+function paintPlan(){const box=document.getElementById('tplan');if(!box)return;const r=buildPlan();box.replaceChildren();
+ const f=document.createElement('details');f.className='fold';const sm=document.createElement('summary');sm.textContent='Revision timetable';f.append(sm);
+ if(r.msg){const p=document.createElement('p');p.className='why';p.textContent=r.msg;f.append(p);box.append(f);return}
+ const row=(x)=>{const w=document.createElement('div');w.style.cssText='display:grid;grid-template-columns:7.5rem 1fr;gap:.8rem;padding:.6rem 0;border-bottom:1px solid var(--grid)';const dt=document.createElement('b');dt.textContent=dayLabel(x.d);dt.style.fontSize='.9rem';const ul=document.createElement('div');x.tasks.forEach(t=>{const p=document.createElement('div');p.style.cssText='margin:.15rem 0;line-height:1.45;font-size:.95rem';p.textContent=t;ul.append(p)});w.append(dt,ul);return w};
+ const head=document.createElement('p');head.className='why';head.textContent=r.span+' day'+(r.span===1?'':'s')+' to your exam. Here is the next two weeks.';f.append(head);
+ r.days.slice(0,14).forEach(x=>f.append(row(x)));
+ if(r.days.length>14){const more=document.createElement('details');more.className='fold';const ms=document.createElement('summary');ms.textContent='Rest of the plan';more.append(ms);r.days.slice(14).forEach(x=>more.append(row(x)));f.append(more)}
+ const btn=document.createElement('button');btn.type='button';btn.className='btn ghost';btn.style.marginTop='.8rem';btn.textContent='Download to my calendar';
+ btn.onclick=()=>{const pad=n=>String(n).padStart(2,'0');const ymd=d=>d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate());const esc=t=>t.replace(/[\\,;]/g,m=>'\\'+m);
+  const ev=r.days.map((x,i)=>{const nx=new Date(x.d.getTime()+864e5);return['BEGIN:VEVENT','UID:margin-'+ymd(x.d)+'-'+i+'@margin','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d{3}/g,''),'DTSTART;VALUE=DATE:'+ymd(x.d),'DTEND;VALUE=DATE:'+ymd(nx),'SUMMARY:Revision: '+esc(x.tasks.join('. ')),'END:VEVENT']}).flat();
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Margin//Revision//EN',...ev,'END:VCALENDAR'].join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='margin-revision.ics';document.body.append(a);a.click();a.remove()};
+ f.append(btn);box.append(f)}
+function renderMissPlan(){paintPlan()}
+paintPlan();
 </script>
 </body>
 </html>
