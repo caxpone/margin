@@ -211,6 +211,21 @@ button,.btn,.sb,.chips button{transition:transform .4s cubic-bezier(.2,.8,.2,1),
 select,input{transition:border-color .4s ease,box-shadow .4s ease,background-color .4s ease}
 .ovp{transition:transform .65s cubic-bezier(.2,.8,.2,1),opacity .5s ease}
 </style>
+<style>
+.shelf{width:100%}
+.tabs{display:flex;gap:.5rem;overflow-x:auto;padding:.2rem 0 1.1rem;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;white-space:nowrap;padding:.6rem 1.15rem;border-radius:999px;border:1px solid var(--grid);background:var(--card);color:var(--ink);font:600 .95rem "Bricolage Grotesque",sans-serif;cursor:pointer;transition:background-color .4s ease,color .4s ease,border-color .4s ease,transform .4s cubic-bezier(.2,.8,.2,1)}
+.tab:hover{transform:translateY(-1px)}
+.tab[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.panel{display:grid;grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr));gap:.9rem;animation:softIn .6s cubic-bezier(.2,.8,.2,1) both}
+.panel[hidden]{display:none}
+.subj-card{display:flex;flex-direction:column;align-items:flex-start;gap:.9rem;padding:1.15rem;min-height:7.5rem;border-radius:1.15rem;border:1px solid var(--grid);background:linear-gradient(160deg,var(--card),color-mix(in srgb,hsl(var(--h) 80% 93%) 55%,var(--card)));cursor:pointer;text-align:left;color:var(--ink);box-shadow:0 8px 22px rgba(20,30,60,.07);transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s cubic-bezier(.2,.8,.2,1),border-color .4s ease}
+.subj-card:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(20,30,60,.13);border-color:hsl(var(--h) 70% 60%)}
+.subj-card:active{transform:scale(.98)}
+.subj-card .ico{width:3rem;height:3rem;border-radius:1rem;display:grid;place-items:center;background:hsl(var(--h) 80% 92%);font-size:1.5rem;line-height:1;box-shadow:inset 0 0 0 1px hsl(var(--h) 60% 80%)}
+.subj-card .nm{font:700 1rem/1.3 "Bricolage Grotesque",sans-serif}
+</style>
 </head>
 <body class="authed calm">
 <div class="au" id="au"><div class="aubox"><button id="auc" aria-label="Close" style="all:unset;cursor:pointer;position:absolute;right:1rem;top:.75rem;font-size:1.2rem">✕</button><h2>Margin</h2><p class="why" id="aum">Log in to start revising.</p>
@@ -481,10 +496,27 @@ gcse:{'Core':['Maths','English Language','English Literature','Combined Science'
 CAT.igcse={'Core':['Mathematics','Additional Mathematics','English as a First Language','English as a Second Language','English Literature'],'Sciences':['Biology','Chemistry','Physics','Combined Science','Co-ordinated Sciences','Computer Science','Environmental Management'],'Humanities & Business':['History','Geography','Economics','Business Studies','Accounting','Sociology','Global Perspectives','Religious Studies'],'Languages':['Arabic','French','Spanish','German','Chinese (Mandarin)','Latin'],'Creative & Practical':['Art and Design','Music','Drama','Design and Technology','Food and Nutrition','Physical Education','Information and Communication Technology']};
 CAT.ushs={'Maths':['Algebra 1','Geometry','Algebra 2','Precalculus'],'Sciences':['Biology','Chemistry','Physics 1','Earth Science','Environmental Science'],'English':['English 9','English 10','English 11','English 12'],'Social Studies':['US History','World History','US Government','Economics','Sociology'],'Languages':['Spanish','French']};
 CAT.alevel={'Maths & Computing':['Mathematics','Further Mathematics','Statistics','Computer Science'],'Sciences':['Biology','Chemistry','Physics','Environmental Science','Geology','Psychology'],'Humanities & Social Sciences':['History','Geography','Politics','Sociology','Law','Philosophy','Religious Studies','Classical Civilisation'],'Business & Economics':['Business','Economics','Accounting'],'English & Languages':['English Literature','English Language','English Language and Literature','French','Spanish','German','Arabic','Latin'],'Creative & Practical':['Art and Design','Music','Drama and Theatre','Film Studies','Media Studies','Design and Technology','Physical Education']};
-function subj(k){tk=k;cs='';board=ldBoard(k);drawBoards();ch.replaceChildren();ch.className='groups';let first=null;
-for(const [g,list] of Object.entries(CAT[k])){const grp=el('details','fold grp'),row=el('div','chips');grp.append(el('summary',null,g+'  ·  '+list.length));
-list.forEach(s=>{const b=el('button',null,s);b.setAttribute('aria-pressed','false');b.onclick=()=>{ch.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(!window.__tok){needLogin();return}openOv();show(s)};row.append(b);first=first||b});grp.append(row);ch.append(grp)}
-}
+function subjIcon(name){const n=name.toLowerCase();const map=[
+ [/biolog/,'🧬'],[/chem/,'⚗️'],[/physic/,'⚛️'],[/environment/,'🌿'],[/earth|geolog/,'🪨'],[/science|combined|co-ordinated/,'🔬'],
+ [/further math/,'∑'],[/math|algebra|geometry|calculus|precalc|statistic/,'📐'],[/computer/,'💻'],
+ [/english|literature|language arts/,'📖'],[/spanish|french|german|arabic|chinese|latin/,'🗣️'],
+ [/history/,'🏛️'],[/geograph/,'🌍'],[/econom/,'📈'],[/business|account/,'💼'],[/psycholog/,'🧠'],[/sociolog/,'👥'],
+ [/politic|government/,'🗳️'],[/law/,'⚖️'],[/philosoph/,'💭'],[/relig/,'🕊️'],[/art|design/,'🎨'],[/music/,'🎵'],
+ [/drama|theatre/,'🎭'],[/physical|sport|pe\b/,'🏃'],[/food|nutrition|cooking/,'🍳'],[/film|media/,'🎬']];
+ for(const [re,ic] of map)if(re.test(n))return ic;return '📘'}
+function subj(k){tk=k;cs='';board=ldBoard(k);drawBoards();ch.replaceChildren();ch.className='shelf';
+ const tabs=el('div','tabs'),panels=el('div','panels');
+ Object.entries(CAT[k]).forEach(([g,list],gi)=>{
+  const t=el('button','tab',g);t.type='button';t.setAttribute('aria-pressed',gi===0);
+  t.onclick=()=>{tabs.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-pressed',x===t));panels.querySelectorAll('.panel').forEach((pn,j)=>{pn.hidden=j!==gi})};
+  tabs.append(t);
+  const pn=el('div','panel');pn.hidden=gi!==0;
+  list.forEach((sub,si)=>{const c=el('button','subj-card');c.type='button';c.style.setProperty('--h',String((sub.length*47+gi*83+si*29)%360));
+   c.append(el('span','ico',subjIcon(sub)),el('span','nm',sub));
+   c.onclick=()=>{ch.querySelectorAll('.subj-card').forEach(x=>x.classList.remove('on'));c.classList.add('on');if(!window.__tok){needLogin();return}openOv();show(sub)};
+   pn.append(c)});
+  panels.append(pn)});
+ ch.append(tabs,panels)}
 async function show(s){cs=s;const ck='m-c-'+lt()+s;let c=null;try{c=JSON.parse(localStorage.getItem(ck))}catch(e){}
 if(!c){const known=S[tk][s]&&S[tk][s].u,live=el('div','sheet');cur.replaceChildren(el('p','why',`Building the full ${s} curriculum…`),live);
 try{const txt=await streamAI(`Give the full official course curriculum for ${tk=='ap'?'AP':TL[tk]} ${s}${tk!=='ap'?` (${board} specification. If ${board} does not offer this subject, use the board that does and name it in the first unit)`:''}${known?'. Use exactly these units in this order: '+known.join('; '):''}. Use exactly this plain-text format and nothing else:\n## Unit name\n- subtopic name\n(3 to 6 subtopics per unit, every unit in syllabus order).`,tx=>{if(cs!==s)return;live.replaceChildren();parseCur(tx).forEach((u,ui)=>{live.append(el('h4',null,'Unit '+(ui+1)+': '+u.name));const ul=el('ul','know');u.subs.forEach(x=>ul.append(el('li',null,x)));live.append(ul)});live.append(caret())});
